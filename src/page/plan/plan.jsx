@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Plus, Pencil, Trash2, ToggleLeft, ToggleRight,
   CheckCircle2, XCircle, X, Loader2,
-  Store, Package, FileText, Bell, TrendingUp, Globe, Users, Download, Truck, Images,
+  Store, Package, FileText, Bell, TrendingUp, Globe, Users, Download, Truck, Images, ShoppingCart, Wallet,
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -19,7 +19,7 @@ const api = {
 const INITIAL_FEATURES = {
   storeNumber: 1, productNumber: 10, landingPageNumber: 0, domainNumber: 3, maxMembers: 0, aliexpressImportsPerDay: 10, shippingProfileNumber: 3, imagePagesPerMonth: 0,
   isNtfy: false, pixelTiktokNumber: 0, pixelFacebookNumber: 0,
-  commission: 0, theme: null,
+  commission: 0, orderNumber: -1, maxDebt: 0, theme: null,
 };
 
 const INITIAL_FORM = {
@@ -48,6 +48,8 @@ const planToForm = (plan) => ({
     pixelTiktokNumber:   plan.features?.pixelTiktokNumber   ?? 0,
     pixelFacebookNumber: plan.features?.pixelFacebookNumber ?? 0,
     commission:          Number(plan.features?.commission   ?? 0),
+    orderNumber:         plan.features?.orderNumber ?? -1,
+    maxDebt:             Number(plan.features?.maxDebt ?? 0),
     theme:               plan.features?.theme               ?? null,
   },
 });
@@ -136,7 +138,9 @@ const PlanCard = ({ plan, onEdit, onDelete, onToggle }) => {
         <FeaturePill icon={Download}   label="AliExpress / day" value={f.aliexpressImportsPerDay ?? 10} />
         <FeaturePill icon={Truck}      label="Shipping accounts" value={f.shippingProfileNumber ?? 3} />
         <FeaturePill icon={Images}     label="Image pages / month" value={f.imagePagesPerMonth ?? 0} />
-        <FeaturePill icon={TrendingUp} label="% Commission"  value={Number(f.commission ?? 0).toFixed(1)} />
+        <FeaturePill icon={ShoppingCart} label="Orders / month" value={(f.orderNumber ?? -1) < 0 ? '∞' : f.orderNumber} />
+        <FeaturePill icon={TrendingUp} label="DA / extra order" value={Number(f.commission ?? 0)} />
+        <FeaturePill icon={Wallet}     label="Max debt (DA)" value={Number(f.maxDebt ?? 0) < 0 ? '∞' : Number(f.maxDebt ?? 0)} />
         {f.isNtfy && (
           <div className="col-span-2 flex items-center gap-1.5 bg-blue-50 rounded-xl px-2.5 py-1.5">
             <Bell size={12} className="text-blue-500" />
@@ -181,7 +185,7 @@ const inputCls = "w-full px-3 py-2 text-sm border border-gray-200 rounded-xl foc
 
 const NumberInput = ({ value, onChange, min = 0, step = 1 }) => (
   <input type="number" min={min} step={step} value={value}
-    onChange={e => onChange(parseFloat(e.target.value) || 0)}
+    onChange={e => { const n = parseFloat(e.target.value); onChange(Number.isFinite(n) ? n : 0); }}
     className={inputCls} />
 );
 
@@ -301,8 +305,15 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
               <Field label="Image pages / month (0 = off)">
                 <NumberInput value={form.features.imagePagesPerMonth} onChange={v => setFeature('imagePagesPerMonth', v)} />
               </Field>
-              <Field label="Commission %">
-                <NumberInput value={form.features.commission} onChange={v => setFeature('commission', v)} step={0.1} />
+              {/* حصة الطلبات: عدد الطلبات المؤكدة شهرياً، ثم سعر خصم ثابت عن كل طلب زائد من المحفظة */}
+              <Field label="Confirmed orders / month (-1 = unlimited)">
+                <NumberInput value={form.features.orderNumber} onChange={v => setFeature('orderNumber', v)} min={-1} />
+              </Field>
+              <Field label="Fee per extra order (DA)">
+                <NumberInput value={form.features.commission} onChange={v => setFeature('commission', v)} step={0.5} />
+              </Field>
+              <Field label="Max wallet debt (DA, 0 = none, -1 = unlimited)">
+                <NumberInput value={form.features.maxDebt} onChange={v => setFeature('maxDebt', v)} min={-1} />
               </Field>
               <Field label="Facebook pixels">
                 <NumberInput value={form.features.pixelFacebookNumber} onChange={v => setFeature('pixelFacebookNumber', v)} />
