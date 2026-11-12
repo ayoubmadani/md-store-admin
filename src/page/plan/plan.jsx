@@ -305,14 +305,14 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
               <Field label="Image pages / month (0 = off)">
                 <NumberInput value={form.features.imagePagesPerMonth} onChange={v => setFeature('imagePagesPerMonth', v)} />
               </Field>
-              {/* حصة الطلبات: عدد الطلبات المؤكدة شهرياً، ثم سعر خصم ثابت عن كل طلب زائد من المحفظة */}
-              <Field label="Confirmed orders / month (-1 = unlimited)">
+              {/* حصة الطلبات: تُحسب عند الدخول؛ فوقها سعر كل طلب يُضاف للدين؛ فوق حد الدين تُخفى بيانات الزبون حتى يدفع التاجر */}
+              <Field label="Orders / month, counted on arrival (-1 = unlimited)">
                 <NumberInput value={form.features.orderNumber} onChange={v => setFeature('orderNumber', v)} min={-1} />
               </Field>
-              <Field label="Fee per extra order (DA)">
+              <Field label="Price per extra order — added to debt (DA)">
                 <NumberInput value={form.features.commission} onChange={v => setFeature('commission', v)} step={0.5} />
               </Field>
-              <Field label="Max wallet debt (DA, 0 = none, -1 = unlimited)">
+              <Field label="Max debt before orders are hidden (DA, 0 = none, -1 = unlimited)">
                 <NumberInput value={form.features.maxDebt} onChange={v => setFeature('maxDebt', v)} min={-1} />
               </Field>
               <Field label="Facebook pixels">
