@@ -502,7 +502,9 @@
     "active_count": "Actives",
     "empty": "Aucune offre.",
     "create_first": "Créer la première offre →",
-    "unlimited_hint": "-1 = illimité, pour chaque limite"
+    "unlimited_hint": "-1 = illimité, pour chaque limite",
+    "trial_days": "Jours d'essai gratuit (0 = aucun)",
+    "trial_badge": "Essai gratuit {{days}} jours"
   },
   "ctheme": {
     "st_queued": "Génération",

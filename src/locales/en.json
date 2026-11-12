@@ -502,7 +502,9 @@
     "active_count": "Active",
     "empty": "No plans yet.",
     "create_first": "Create your first plan →",
-    "unlimited_hint": "-1 = unlimited, in every limit"
+    "unlimited_hint": "-1 = unlimited, in every limit",
+    "trial_days": "Free trial days (0 = no trial)",
+    "trial_badge": "{{days}}-day free trial"
   },
   "ctheme": {
     "st_queued": "Generating",

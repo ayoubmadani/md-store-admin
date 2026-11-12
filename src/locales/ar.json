@@ -502,7 +502,9 @@
     "active_count": "المفعّلة",
     "empty": "لا خطط بعد.",
     "create_first": "أنشئ أول خطة ←",
-    "unlimited_hint": "-1 = بلا حد، في كل الحدود"
+    "unlimited_hint": "-1 = بلا حد، في كل الحدود",
+    "trial_days": "أيام التجربة المجانية (0 = بلا تجربة)",
+    "trial_badge": "تجربة مجانية {{days}} أيام"
   },
   "ctheme": {
     "st_queued": "قيد الإنشاء",

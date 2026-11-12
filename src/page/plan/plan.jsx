@@ -25,7 +25,7 @@ const INITIAL_FEATURES = {
 
 const INITIAL_FORM = {
   name: '', monthlyPrice: 0, yearlyPrice: 0,
-  currency: 'DZD', isActive: true, stripePriceId: '',
+  currency: 'DZD', isActive: true, stripePriceId: '', trialDays: 0,
   features: { ...INITIAL_FEATURES },
 };
 
@@ -36,6 +36,7 @@ const planToForm = (plan) => ({
   currency:      plan.currency,
   isActive:      plan.isActive,
   stripePriceId: plan.stripePriceId || '',
+  trialDays:     Number(plan.trialDays ?? 0),
   features: {
     storeNumber:         plan.features?.storeNumber         ?? 1,
     productNumber:       plan.features?.productNumber       ?? 10,
@@ -125,6 +126,10 @@ const PlanCard = ({ plan, onEdit, onDelete, onToggle }) => {
           {plan.currency} / {showYearly ? t('plan.yr') : t('plan.mo')}
         </span>
       </div>
+
+      {Number(plan.trialDays) > 0 && (
+        <div className="text-[11px] font-bold text-emerald-700 bg-emerald-50 rounded-lg px-2.5 py-1.5 self-start">🎁 {t('plan.trial_badge', { days: plan.trialDays })}</div>
+      )}
 
       {/* Savings badge */}
       {showYearly && savings > 0 && (
@@ -274,6 +279,10 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
                 </select>
               </Field>
             </div>
+
+            <Field label={t('plan.trial_days')}>
+              <NumberInput value={form.trialDays} onChange={v => set('trialDays', Math.max(0, Math.floor(v)))} />
+            </Field>
 
             <Field label={t('plan.stripe')}>
               <input value={form.stripePriceId || ''} onChange={e => set('stripePriceId', e.target.value)}
