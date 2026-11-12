@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
 
 const api = axios.create({
@@ -76,6 +77,8 @@ const EMPTY = { name_en: "", name_ar: "", name_fr: "", slug: "", icon: "" };
 const POPULAR_ICONS = ["👗","👟","💄","🏠","📱","💻","⌚","🎮","🍔","☕","🌿","🐾","📚","🎵","🏋️","✈️","🧴","🛠️","🎨","🪴"];
 
 function NicheForm({ initial = {}, onSubmit, loading, onClose }) {
+  const { t } = useTranslation();
+  const nt = (k, o) => t(`niche.${k}`, o);
   const [form, setForm]         = useState({ ...EMPTY, ...initial });
   const [slugManual, setSlugManual] = useState(!!initial.slug);
 
@@ -98,10 +101,10 @@ function NicheForm({ initial = {}, onSubmit, loading, onClose }) {
     <form onSubmit={e => { e.preventDefault(); onSubmit(form); }}>
 
       {/* ── Icon ── */}
-      <Field label="Icon" required>
-        <input style={{ ...inp, fontSize: 20 }} value={form.icon} onChange={set("icon")} placeholder="Paste emoji or text icon" required />
+      <Field label={nt('icon')} required>
+        <input style={{ ...inp, fontSize: 20 }} value={form.icon} onChange={set("icon")} placeholder={nt('icon_ph')} required />
         <div style={{ marginTop: 8 }}>
-          <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 6 }}>Quick pick:</div>
+          <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 6 }}>{nt('quick_pick')}</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {POPULAR_ICONS.map(ico => (
               <button key={ico} type="button" onClick={() => setForm(p => ({ ...p, icon: ico }))}
@@ -116,20 +119,20 @@ function NicheForm({ initial = {}, onSubmit, loading, onClose }) {
       {/* ── Divider ── */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 0 14px" }}>
         <GlobeIcon />
-        <span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em" }}>Names</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em" }}>{nt('names')}</span>
         <div style={{ flex: 1, height: 1, background: "#f1f5f9" }} />
       </div>
 
       {/* ── Name EN ── */}
-      <Field label="Name (English)" required>
+      <Field label={nt('name_en')} required>
         <input
           style={inp} value={form.name_en} onChange={set("name_en")}
-          placeholder="e.g. Fashion" required
+          placeholder={nt('name_en_ph')} required
         />
       </Field>
 
       {/* ── Name AR ── */}
-      <Field label="Name (Arabic)" required>
+      <Field label={nt('name_ar')} required>
         <input
           style={{ ...inp, direction: "rtl", fontFamily: "inherit" }}
           value={form.name_ar} onChange={set("name_ar")}
@@ -138,32 +141,32 @@ function NicheForm({ initial = {}, onSubmit, loading, onClose }) {
       </Field>
 
       {/* ── Name FR ── */}
-      <Field label="Name (French)" required>
+      <Field label={nt('name_fr')} required>
         <input
           style={inp} value={form.name_fr} onChange={set("name_fr")}
-          placeholder="e.g. Mode" required
+          placeholder={nt('name_fr_ph')} required
         />
       </Field>
 
       {/* ── Slug ── */}
-      <Field label="Slug" required>
+      <Field label={nt('slug')} required>
         <div style={{ position: "relative" }}>
           <input
             style={{ ...inp, paddingLeft: 12, fontFamily: "monospace", color: "#2563eb" }}
             value={form.slug} onChange={handleSlugChange}
-            placeholder="auto-generated from English name"
+            placeholder={nt('slug_ph')}
             required
           />
           {!slugManual && (
-            <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 10, color: "#94a3b8", pointerEvents: "none" }}>
-              auto
+            <span style={{ position: "absolute", insetInlineEnd: 10, top: "50%", transform: "translateY(-50%)", fontSize: 10, color: "#94a3b8", pointerEvents: "none" }}>
+              {nt('auto')}
             </span>
           )}
         </div>
         {slugManual && (
           <button type="button" onClick={() => { setSlugManual(false); setForm(p => ({ ...p, slug: toSlug(p.name_en) })); }}
             style={{ marginTop: 5, fontSize: 11, color: "#2563eb", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-            ↺ Reset to auto
+            {nt('reset_auto')}
           </button>
         )}
       </Field>
@@ -172,11 +175,11 @@ function NicheForm({ initial = {}, onSubmit, loading, onClose }) {
       <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
         <button type="button" onClick={onClose}
           style={{ flex: 1, padding: "10px 0", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", fontWeight: 600, cursor: "pointer" }}>
-          Cancel
+          {nt('cancel')}
         </button>
         <button type="submit" disabled={loading}
           style={{ flex: 1, padding: "10px 0", background: loading ? "#cbd5e1" : "#2563eb", border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 14, cursor: loading ? "not-allowed" : "pointer" }}>
-          {loading ? "Saving…" : "Save Niche"}
+          {loading ? nt('saving') : nt('save')}
         </button>
       </div>
     </form>
@@ -185,6 +188,8 @@ function NicheForm({ initial = {}, onSubmit, loading, onClose }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function Niche() {
+  const { t } = useTranslation();
+  const nt = (k, o) => t(`niche.${k}`, o);
   const [niches, setNiches]   = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving]   = useState(false);
@@ -199,7 +204,7 @@ export default function Niche() {
     try {
       const res = await api.get("/admin/niches");
       setNiches(res.data ?? []);
-    } catch { showToast("Failed to load niches", "error"); }
+    } catch { showToast(nt('load_failed'), "error"); }
     finally { setLoading(false); }
   }, []);
 
@@ -209,10 +214,10 @@ export default function Niche() {
     setSaving(true);
     try {
       await api.post("/admin/niches", form);
-      showToast("Niche created!");
+      showToast(nt('created'));
       setModal(null);
       load();
-    } catch { showToast("Create failed", "error"); }
+    } catch { showToast(nt('create_failed'), "error"); }
     setSaving(false);
   };
 
@@ -220,21 +225,21 @@ export default function Niche() {
     setSaving(true);
     try {
       await api.put(`/admin/niches/${editing.id}`, form);
-      showToast("Niche updated!");
+      showToast(nt('updated'));
       setModal(null);
       setEditing(null);
       load();
-    } catch { showToast("Update failed", "error"); }
+    } catch { showToast(nt('update_failed'), "error"); }
     setSaving(false);
   };
 
   const handleDelete = async (id, name) => {
-    if (!confirm(`Delete niche "${name}"?`)) return;
+    if (!confirm(nt('delete_q', { name }))) return;
     try {
       await api.delete(`/admin/niches/${id}`);
-      showToast("Niche deleted");
+      showToast(nt('deleted'));
       load();
-    } catch { showToast("Delete failed", "error"); }
+    } catch { showToast(nt('delete_failed'), "error"); }
   };
 
   return (
@@ -251,12 +256,12 @@ export default function Niche() {
         {/* ── Header ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontSize: 13, color: "#94a3b8", fontWeight: 600 }}>
-            {niches.length} niche{niches.length !== 1 ? "s" : ""}
+            {nt('count', { count: niches.length })}
           </div>
           <button
             onClick={() => setModal("create")}
             style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 18px", background: "#2563eb", border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", boxShadow: "0 2px 8px rgba(37,99,235,.25)" }}>
-            <PlusIcon /> New Niche
+            <PlusIcon /> {nt('new')}
           </button>
         </div>
 
@@ -270,8 +275,8 @@ export default function Niche() {
         ) : niches.length === 0 ? (
           <div style={{ textAlign: "center", padding: "80px 0" }}>
             <div style={{ fontSize: 44, marginBottom: 10 }}>🧩</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8" }}>No niches yet</div>
-            <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>Create your first niche to get started</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8" }}>{nt('empty')}</div>
+            <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>{nt('empty_hint')}</div>
           </div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 14 }}>
@@ -282,14 +287,14 @@ export default function Niche() {
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <span style={{ fontSize: 34, lineHeight: 1 }}>{n.icon}</span>
                   <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: "#eff6ff", color: "#2563eb" }}>
-                    {n.stores?.length ?? 0} stores
+                    {nt('stores', { n: n.stores?.length ?? 0 })}
                   </span>
                 </div>
 
                 {/* Primary name (EN) + AR sub-label */}
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{n.name_en}</div>
-                  <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, direction: "rtl", textAlign: "right" }}>{n.name_ar}</div>
+                  <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, direction: "rtl", textAlign: "start" }}>{n.name_ar}</div>
                 </div>
 
                 {/* Slug */}
@@ -303,7 +308,7 @@ export default function Niche() {
                     style={{ flex: 1, padding: "7px 0", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, color: "#475569", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12, fontWeight: 600, transition: "all .15s" }}
                     onMouseEnter={e => { e.currentTarget.style.background = "#dbeafe"; e.currentTarget.style.borderColor = "#93c5fd"; e.currentTarget.style.color = "#1d4ed8"; }}
                     onMouseLeave={e => { e.currentTarget.style.background = "#f8fafc"; e.currentTarget.style.borderColor = "#e2e8f0"; e.currentTarget.style.color = "#475569"; }}>
-                    <EditIcon /> Edit
+                    <EditIcon /> {nt('edit')}
                   </button>
                   <button
                     onClick={() => handleDelete(n.id, n.name_en)}
@@ -320,12 +325,12 @@ export default function Niche() {
       </div>
 
       {modal === "create" && (
-        <Modal title="Create New Niche" onClose={() => setModal(null)}>
+        <Modal title={nt('create_title')} onClose={() => setModal(null)}>
           <NicheForm onSubmit={handleCreate} loading={saving} onClose={() => setModal(null)} />
         </Modal>
       )}
       {modal === "edit" && editing && (
-        <Modal title={`Edit — ${editing.name_en}`} onClose={() => { setModal(null); setEditing(null); }}>
+        <Modal title={nt('edit_title', { name: editing.name_en })} onClose={() => { setModal(null); setEditing(null); }}>
           <NicheForm initial={editing} onSubmit={handleUpdate} loading={saving} onClose={() => { setModal(null); setEditing(null); }} />
         </Modal>
       )}

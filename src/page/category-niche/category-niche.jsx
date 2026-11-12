@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
 
 const api = axios.create({
@@ -82,6 +83,8 @@ const flattenTree = (nodes, level = 0) => {
 const EMPTY = { name_en: "", name_ar: "", name_fr: "", nicheId: "", parentId: "" };
 
 function CategoryNicheForm({ onSubmit, loading, onClose, niches, flatCategories }) {
+  const { t } = useTranslation();
+  const ct = (k, o) => t(`catNiche.${k}`, o);
   const [form, setForm] = useState({ ...EMPTY });
 
   const set = k => e => {
@@ -92,16 +95,16 @@ function CategoryNicheForm({ onSubmit, loading, onClose, niches, flatCategories 
     <form onSubmit={e => { e.preventDefault(); onSubmit(form); }}>
 
       {/* ── Relations ── */}
-      <Field label="Main Niche" required>
+      <Field label={ct('main_niche')} required>
         <select style={inp} value={form.nicheId} onChange={set("nicheId")} required>
-          <option value="" disabled>Select a Niche...</option>
+          <option value="" disabled>{ct('select_niche')}</option>
           {niches.map(n => <option key={n.id} value={n.id}>{n.icon} {n.name_en}</option>)}
         </select>
       </Field>
 
-      <Field label="Parent Category (Optional)">
+      <Field label={ct('parent')}>
         <select style={inp} value={form.parentId || ""} onChange={set("parentId")}>
-          <option value="">-- None (Top Level) --</option>
+          <option value="">{ct('none_top')}</option>
           {flatCategories.map(c => (
             <option key={c.id} value={c.id}>
               {"\u00A0".repeat(c.level * 4)} {c.level > 0 ? "↳ " : ""}{c.name_en}
@@ -113,30 +116,30 @@ function CategoryNicheForm({ onSubmit, loading, onClose, niches, flatCategories 
       {/* ── Divider ── */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 0 14px" }}>
         <GlobeIcon />
-        <span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em" }}>Names</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: ".06em" }}>{ct('names')}</span>
         <div style={{ flex: 1, height: 1, background: "#f1f5f9" }} />
       </div>
 
       {/* ── Names ── */}
-      <Field label="Name (English)" required>
-        <input style={inp} value={form.name_en} onChange={set("name_en")} placeholder="e.g. Smartphones" required />
+      <Field label={ct('name_en')} required>
+        <input style={inp} value={form.name_en} onChange={set("name_en")} placeholder={ct('name_en_ph')} required />
       </Field>
-      <Field label="Name (Arabic)" required>
-        <input style={{ ...inp, direction: "rtl", fontFamily: "inherit" }} value={form.name_ar} onChange={set("name_ar")} placeholder="مثال: هواتف ذكية" required />
+      <Field label={ct('name_ar')} required>
+        <input style={{ ...inp, direction: "rtl", fontFamily: "inherit" }} value={form.name_ar} onChange={set("name_ar")} placeholder={ct('name_ar_ph')} required />
       </Field>
-      <Field label="Name (French)" required>
-        <input style={inp} value={form.name_fr} onChange={set("name_fr")} placeholder="e.g. Smartphones" required />
+      <Field label={ct('name_fr')} required>
+        <input style={inp} value={form.name_fr} onChange={set("name_fr")} placeholder={ct('name_en_ph')} required />
       </Field>
 
       {/* ── Actions ── */}
       <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
         <button type="button" onClick={onClose}
           style={{ flex: 1, padding: "10px 0", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", fontWeight: 600, cursor: "pointer" }}>
-          Cancel
+          {ct('cancel')}
         </button>
         <button type="submit" disabled={loading}
           style={{ flex: 1, padding: "10px 0", background: loading ? "#cbd5e1" : "#2563eb", border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 14, cursor: loading ? "not-allowed" : "pointer" }}>
-          {loading ? "Saving…" : "Save Category"}
+          {loading ? ct('saving') : ct('save')}
         </button>
       </div>
     </form>
@@ -153,7 +156,7 @@ function TreeNode({ node, level = 0, onDelete }) {
       <div style={{ 
         display: "flex", alignItems: "center", justifyContent: "space-between", 
         padding: "12px 16px", background: "#fff", border: "1px solid #e2e8f0", 
-        borderRadius: 10, marginBottom: 8, marginLeft: level * 24,
+        borderRadius: 10, marginBottom: 8, marginInlineStart: level * 24,
         boxShadow: "0 1px 2px rgba(0,0,0,.02)"
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -195,6 +198,8 @@ function TreeNode({ node, level = 0, onDelete }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function CategoryNiche() {
+  const { t } = useTranslation();
+  const ct = (k, o) => t(`catNiche.${k}`, o);
   const [treeData, setTreeData] = useState([]);
   const [niches, setNiches]     = useState([]);
   const [loading, setLoading]   = useState(false);
@@ -213,7 +218,7 @@ export default function CategoryNiche() {
       ]);
       setTreeData(treeRes.data ?? []);
       setNiches(nichesRes.data ?? []);
-    } catch { showToast("Failed to load data", "error"); }
+    } catch { showToast(ct('load_failed'), "error"); }
     finally { setLoading(false); }
   }, []);
 
@@ -226,20 +231,20 @@ export default function CategoryNiche() {
       if (!payload.parentId) delete payload.parentId; // تجنب إرسال سلسلة فارغة إذا كان التصنيف أساسياً
 
       await api.post("/admin/category-niche", payload);
-      showToast("Category Niche created!");
+      showToast(ct('created'));
       setModal(null);
       loadData();
-    } catch { showToast("Create failed", "error"); }
+    } catch { showToast(ct('create_failed'), "error"); }
     setSaving(false);
   };
 
   const handleDelete = async (id, name) => {
-    if (!confirm(`Are you sure you want to delete "${name}"? \nWarning: This will also delete all its child categories!`)) return;
+    if (!confirm(ct('delete_q', { name }))) return;
     try {
       await api.delete(`/admin/category-niche/${id}`);
-      showToast("Category deleted");
+      showToast(ct('deleted'));
       loadData();
-    } catch { showToast("Delete failed", "error"); }
+    } catch { showToast(ct('delete_failed'), "error"); }
   };
 
   const flatCategories = flattenTree(treeData);
@@ -257,12 +262,12 @@ export default function CategoryNiche() {
         {/* ── Header ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontSize: 13, color: "#94a3b8", fontWeight: 600 }}>
-            {flatCategories.length} categor{flatCategories.length !== 1 ? "ies" : "y"} total
+            {ct('total', { count: flatCategories.length })}
           </div>
           <button
             onClick={() => setModal("create")}
             style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 18px", background: "#2563eb", border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", boxShadow: "0 2px 8px rgba(37,99,235,.25)" }}>
-            <PlusIcon /> New Category
+            <PlusIcon /> {ct('new')}
           </button>
         </div>
 
@@ -276,8 +281,8 @@ export default function CategoryNiche() {
         ) : treeData.length === 0 ? (
           <div style={{ textAlign: "center", padding: "80px 0" }}>
             <div style={{ fontSize: 44, marginBottom: 10 }}>📂</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8" }}>No categories yet</div>
-            <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>Create your first nested category to get started</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8" }}>{ct('empty')}</div>
+            <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>{ct('empty_hint')}</div>
           </div>
         ) : (
           <div style={{ background: "#f8fafc", padding: 16, borderRadius: 14, border: "1px solid #e2e8f0" }}>
@@ -289,7 +294,7 @@ export default function CategoryNiche() {
       </div>
 
       {modal === "create" && (
-        <Modal title="Create New Category" onClose={() => setModal(null)}>
+        <Modal title={ct('create_title')} onClose={() => setModal(null)}>
           <CategoryNicheForm 
             onSubmit={handleCreate} 
             loading={saving} 
