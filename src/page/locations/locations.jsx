@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { Globe2, Plus, Upload, Search, X, Pencil, Loader2, Trash2 } from "lucide-react";
 
@@ -43,6 +44,8 @@ const Field = ({ label, children }) => (
 );
 
 function CountryForm({ initial, onSave, onClose }) {
+  const { t } = useTranslation();
+  const lt = (k, o) => t(`locations.${k}`, o);
   const [c, setC] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -62,17 +65,17 @@ function CountryForm({ initial, onSave, onClose }) {
     } catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal title={isNew ? "New country" : `Edit ${initial.code}`} onClose={onClose}>
+    <Modal title={isNew ? lt('new_country') : lt('edit_code', { code: initial.code })} onClose={onClose}>
       <div className="m-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 12px" }}>
-        <Field label="Code (ISO-2)"><input style={input} value={c.code} disabled={!isNew} maxLength={2} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="MA" /></Field>
-        <Field label="Currency (ISO-3)"><input style={input} value={c.currency} maxLength={3} onChange={(e) => set("currency", e.target.value.toUpperCase())} placeholder="MAD" /></Field>
-        <Field label="Name (EN)"><input style={input} value={c.name} onChange={(e) => set("name", e.target.value)} placeholder="Morocco" /></Field>
-        <Field label="الاسم (AR)"><input style={{ ...input, direction: "rtl" }} value={c.ar_name} onChange={(e) => set("ar_name", e.target.value)} placeholder="المغرب" /></Field>
-        <Field label="Nom (FR)"><input style={input} value={c.fr_name || ""} onChange={(e) => set("fr_name", e.target.value)} placeholder="Maroc" /></Field>
-        <Field label="Phone prefix"><input style={input} value={c.phone_prefix} onChange={(e) => set("phone_prefix", e.target.value)} placeholder="+212" /></Field>
-        <div style={{ gridColumn: "1 / -1" }}><Field label="Phone pattern (regex, local number)"><input style={{ ...input, fontFamily: "monospace" }} value={c.phone_pattern || ""} onChange={(e) => set("phone_pattern", e.target.value)} placeholder="^0[67]\d{8}$" /></Field></div>
+        <Field label={lt('code_iso2')}><input style={input} value={c.code} disabled={!isNew} maxLength={2} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="MA" /></Field>
+        <Field label={lt('currency_iso3')}><input style={input} value={c.currency} maxLength={3} onChange={(e) => set("currency", e.target.value.toUpperCase())} placeholder="MAD" /></Field>
+        <Field label={lt('name_en')}><input style={input} value={c.name} onChange={(e) => set("name", e.target.value)} placeholder="Morocco" /></Field>
+        <Field label={lt('name_ar')}><input style={{ ...input, direction: "rtl" }} value={c.ar_name} onChange={(e) => set("ar_name", e.target.value)} placeholder="المغرب" /></Field>
+        <Field label={lt('name_fr')}><input style={input} value={c.fr_name || ""} onChange={(e) => set("fr_name", e.target.value)} placeholder="Maroc" /></Field>
+        <Field label={lt('phone_prefix')}><input style={input} value={c.phone_prefix} onChange={(e) => set("phone_prefix", e.target.value)} placeholder="+212" /></Field>
+        <div style={{ gridColumn: "1 / -1" }}><Field label={lt('phone_pattern')}><input style={{ ...input, fontFamily: "monospace" }} value={c.phone_pattern || ""} onChange={(e) => set("phone_pattern", e.target.value)} placeholder="^0[67]\d{8}$" /></Field></div>
         <div style={{ gridColumn: "1 / -1", marginBottom: 10 }}>
-          <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 4 }}>Divisions (optional — e.g. Algeria 58 / 69 wilayas). Code empty = base list</span>
+          <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 4 }}>{lt('divisions_hint')}</span>
           {(c.divisions || []).map((d, i) => (
             <div key={i} className="m-stack2" style={{ display: "grid", gridTemplateColumns: "70px 1fr 1fr 1fr 74px 32px", gap: 6, marginBottom: 6, alignItems: "center" }}>
               <input style={{ ...input, fontFamily: "monospace" }} value={d.code} maxLength={8} placeholder="—" onChange={(e) => set("divisions", c.divisions.map((x, j) => (j === i ? { ...x, code: e.target.value.trim() } : x)))} />
@@ -84,31 +87,33 @@ function CountryForm({ initial, onSave, onClose }) {
               <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: d.code && d.active === false ? "#b45309" : "#16a34a" }}>
                 <input type="checkbox" disabled={!d.code} checked={!d.code || d.active !== false}
                   onChange={(e) => set("divisions", c.divisions.map((x, j) => (j === i ? { ...x, active: e.target.checked } : x)))} />
-                {!d.code || d.active !== false ? "Active" : "Stopped"}
+                {!d.code || d.active !== false ? lt('active') : lt('stopped')}
               </label>
               <button type="button" onClick={() => set("divisions", c.divisions.filter((_, j) => j !== i))} style={{ border: "none", background: "none", color: "#ef4444", cursor: "pointer" }}><Trash2 size={15} /></button>
             </div>
           ))}
-          <button type="button" onClick={() => set("divisions", [...(c.divisions || []), { code: (c.divisions || []).length ? "" : "", ar: "", fr: "", en: "" }])} style={btn("#eff6ff", "#2563eb")}><Plus size={14} /> Division</button>
+          <button type="button" onClick={() => set("divisions", [...(c.divisions || []), { code: (c.divisions || []).length ? "" : "", ar: "", fr: "", en: "" }])} style={btn("#eff6ff", "#2563eb")}><Plus size={14} /> {lt('division')}</button>
         </div>
         {["region", "locality"].map((lvl) => (
           <div key={lvl} className="m-stack" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
             {["ar", "fr", "en"].map((lang) => (
-              <Field key={lang} label={`${lvl === "region" ? "Region" : "Locality"} name (${lang})`}>
+              <Field key={lang} label={lt('level_name', { level: lt(lvl === "region" ? 'lvl_region' : 'lvl_locality'), lang })}>
                 <input style={{ ...input, direction: lang === "ar" ? "rtl" : "ltr" }} value={c.levels[lvl][lang] || ""} onChange={(e) => setLevel(lvl, lang, e.target.value)} />
               </Field>
             ))}
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 12, color: "#64748b", margin: "4px 0 14px" }}>{isNew ? "New countries start stopped — activate them from the list once their regions are added." : "Activate / stop the country with the switch in the list."}</p>
+      <p style={{ fontSize: 12, color: "#64748b", margin: "4px 0 14px" }}>{isNew ? lt('new_country_hint') : lt('edit_country_hint')}</p>
       {error && <p style={{ color: "#dc2626", fontSize: 13, marginBottom: 10 }}>{error}</p>}
-      <button onClick={submit} disabled={busy} style={btn()}>{busy && <Loader2 size={14} className="animate-spin" />} Save</button>
+      <button onClick={submit} disabled={busy} style={btn()}>{busy && <Loader2 size={14} className="animate-spin" />} {lt('save')}</button>
     </Modal>
   );
 }
 
 function RegionForm({ country, initial, onSave, onClose }) {
+  const { t } = useTranslation();
+  const lt = (k, o) => t(`locations.${k}`, o);
   const [r, setR] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -126,37 +131,39 @@ function RegionForm({ country, initial, onSave, onClose }) {
     } catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal title={initial.name ? `${country} · ${initial.name}` : `${country} · New region`} onClose={onClose} width={760}>
+    <Modal title={initial.name ? `${country} · ${initial.name}` : `${country} · ${lt('new_region')}`} onClose={onClose} width={760}>
       <div className="m-stack2" style={{ display: "grid", gridTemplateColumns: "120px 1fr 1fr 120px", gap: 10 }}>
-        <Field label="ID"><input style={input} type="number" value={r.id} disabled={!!initial.name} onChange={(e) => setR({ ...r, id: e.target.value })} /></Field>
-        <Field label="Name"><input style={input} value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} /></Field>
-        <Field label="الاسم"><input style={{ ...input, direction: "rtl" }} value={r.ar_name} onChange={(e) => setR({ ...r, ar_name: e.target.value })} /></Field>
-        <Field label="Code"><input style={input} value={r.code || ""} onChange={(e) => setR({ ...r, code: e.target.value })} placeholder={`${country}-…`} /></Field>
-        <Field label="Ship as (courier wilaya)"><input style={input} type="number" value={r.ship_as || ""} onChange={(e) => setR({ ...r, ship_as: e.target.value })} placeholder="—" /></Field>
+        <Field label={lt('id')}><input style={input} type="number" value={r.id} disabled={!!initial.name} onChange={(e) => setR({ ...r, id: e.target.value })} /></Field>
+        <Field label={lt('name')}><input style={input} value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} /></Field>
+        <Field label={lt('name_ar')}><input style={{ ...input, direction: "rtl" }} value={r.ar_name} onChange={(e) => setR({ ...r, ar_name: e.target.value })} /></Field>
+        <Field label={lt('code')}><input style={input} value={r.code || ""} onChange={(e) => setR({ ...r, code: e.target.value })} placeholder={`${country}-…`} /></Field>
+        <Field label={lt('ship_as')}><input style={input} type="number" value={r.ship_as || ""} onChange={(e) => setR({ ...r, ship_as: e.target.value })} placeholder="—" /></Field>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "6px 0 8px" }}>
-        <b style={{ fontSize: 13 }}>Localities ({r.localities.length})</b>
-        <button onClick={() => setR({ ...r, localities: [...r.localities, { id: nextId(), name: "", ar_name: "", post_code: "" }] })} style={btn("#eff6ff", "#2563eb")}><Plus size={14} /> Add</button>
+        <b style={{ fontSize: 13 }}>{lt('localities_n', { n: r.localities.length })}</b>
+        <button onClick={() => setR({ ...r, localities: [...r.localities, { id: nextId(), name: "", ar_name: "", post_code: "" }] })} style={btn("#eff6ff", "#2563eb")}><Plus size={14} /> {lt('add')}</button>
       </div>
       <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, maxHeight: 340, overflowY: "auto" }}>
         {r.localities.map((l, i) => (
           <div key={i} className="m-stack2" style={{ display: "grid", gridTemplateColumns: "110px 1fr 1fr 90px 32px", gap: 6, padding: 6, borderBottom: "1px solid #f1f5f9" }}>
             <input style={input} type="number" value={l.id} onChange={(e) => setLoc(i, "id", e.target.value)} />
-            <input style={input} value={l.name} placeholder="Name" onChange={(e) => setLoc(i, "name", e.target.value)} />
-            <input style={{ ...input, direction: "rtl" }} value={l.ar_name} placeholder="الاسم" onChange={(e) => setLoc(i, "ar_name", e.target.value)} />
-            <input style={input} value={l.post_code || ""} placeholder="Post" onChange={(e) => setLoc(i, "post_code", e.target.value)} />
+            <input style={input} value={l.name} placeholder={lt('name')} onChange={(e) => setLoc(i, "name", e.target.value)} />
+            <input style={{ ...input, direction: "rtl" }} value={l.ar_name} placeholder={lt('name_ar')} onChange={(e) => setLoc(i, "ar_name", e.target.value)} />
+            <input style={input} value={l.post_code || ""} placeholder={lt('post')} onChange={(e) => setLoc(i, "post_code", e.target.value)} />
             <button onClick={() => setR({ ...r, localities: r.localities.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#ef4444", cursor: "pointer" }}><Trash2 size={15} /></button>
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 12, color: "#64748b", margin: "10px 0" }}>Removed localities disappear from the service but stay in the platform tables (existing orders keep their address).</p>
+      <p style={{ fontSize: 12, color: "#64748b", margin: "10px 0" }}>{lt('removed_hint')}</p>
       {error && <p style={{ color: "#dc2626", fontSize: 13, marginBottom: 10 }}>{error}</p>}
-      <button onClick={submit} disabled={busy} style={btn()}>{busy && <Loader2 size={14} className="animate-spin" />} Save region</button>
+      <button onClick={submit} disabled={busy} style={btn()}>{busy && <Loader2 size={14} className="animate-spin" />} {lt('save_region')}</button>
     </Modal>
   );
 }
 
 export default function LocationsAdmin() {
+  const { t } = useTranslation();
+  const lt = (k, o) => t(`locations.${k}`, o);
   const [countries, setCountries] = useState([]);
   const [shippable, setShippable] = useState([]);
   const [selected, setSelected] = useState("DZ");
@@ -203,18 +210,18 @@ export default function LocationsAdmin() {
       const { localities_count: _l, regions_count: _r, ...meta } = c;
       await api.post("/admin/locations/countries", { ...EMPTY_COUNTRY, ...meta, active: !c.active, ...(meta.fr_name ? {} : { fr_name: undefined }), ...(meta.phone_pattern ? {} : { phone_pattern: undefined }) });
       await loadCountries();
-      say(`${c.code} ${c.active ? "stopped" : "activated"}`);
+      say(lt(c.active ? 'toggled_off' : 'toggled_on', { code: c.code }));
     } catch (e) { say(errMsg(e), "error"); } finally { setTogglingCode(null); }
   };
 
   const saveCountry = async (body) => {
     await api.post("/admin/locations/countries", body);
-    await loadCountries(); setSelected(body.code); say(`${body.code} saved`);
+    await loadCountries(); setSelected(body.code); say(lt('saved', { code: body.code }));
   };
   const saveRegion = async (region) => {
     const { data } = await api.post(`/admin/locations/countries/${selected}/region`, { region }, divParams);
     await Promise.all([loadRegions(selected, division), loadCountries()]);
-    say(`${data.created ? "Added" : "Updated"} region ${region.id} · ${data.localities} localities in ${selected}`);
+    say(lt(data.created ? 'region_added' : 'region_updated', { id: region.id, n: data.localities, cc: selected }));
   };
   const openRegion = async (r) => {
     try { const { data } = await api.get(`/admin/locations/countries/${selected}/regions`, { params: { regionId: r.id, ...(division ? { division } : {}) } }); setRegionModal(data); }
@@ -229,11 +236,11 @@ export default function LocationsAdmin() {
         // الملف يحدّد تقسيمه (division)، وإلا التقسيم المعروض حالياً
         const div = String(json.division ?? (cc === selected ? division : "") ?? "");
         const label = `${cc}${div ? ` (${div})` : ""}`;
-        if (!window.confirm(`Replace ALL regions of ${label} with ${json.regions?.length ?? 0} regions from this file?`)) return;
+        if (!window.confirm(lt('replace_q', { label, n: json.regions?.length ?? 0 }))) return;
         const { data } = await api.post(`/admin/locations/countries/${cc}/regions`, { regions: json.regions }, div ? { params: { division: div } } : {});
         setSelected(cc); setTimeout(() => setDivision(div), 0);
         await Promise.all([loadRegions(cc, div), loadCountries()]);
-        say(`${label}: ${data.regions} regions, ${data.localities} localities imported`);
+        say(lt('imported', { label, regions: data.regions, localities: data.localities }));
       } catch (e) { say(errMsg(e), "error"); }
     };
     reader.readAsText(file);
@@ -245,11 +252,11 @@ export default function LocationsAdmin() {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Globe2 size={22} color="#2563eb" />
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>Locations</h1>
-            <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>Countries → regions → localities (mdstore-locations). Saving syncs the platform tables.</p>
+            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>{lt('title')}</h1>
+            <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>{lt('subtitle')}</p>
           </div>
         </div>
-        <button onClick={() => setCountryModal(EMPTY_COUNTRY)} style={btn()}><Plus size={15} /> New country</button>
+        <button onClick={() => setCountryModal(EMPTY_COUNTRY)} style={btn()}><Plus size={15} /> {lt('new_country')}</button>
       </div>
 
       <div className="m-stack" style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 16, alignItems: "start" }}>
@@ -268,20 +275,20 @@ export default function LocationsAdmin() {
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleActive(c); }}
                   disabled={c.code === "DZ" || togglingCode === c.code}
-                  title={c.code === "DZ" ? "Algeria is always available" : c.active ? "Stop this country" : "Activate this country"}
+                  title={c.code === "DZ" ? lt('dz_always') : c.active ? lt('stop_country') : lt('activate_country')}
                   style={{ display: "inline-flex", alignItems: "center", gap: 8, border: "none", background: "none", cursor: c.code === "DZ" ? "default" : "pointer", padding: 0 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: c.active || c.code === "DZ" ? "#16a34a" : "#b45309" }}>{c.active || c.code === "DZ" ? "Active" : "Stopped"}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: c.active || c.code === "DZ" ? "#16a34a" : "#b45309" }}>{c.active || c.code === "DZ" ? lt('active') : lt('stopped')}</span>
                   <span style={{ position: "relative", width: 34, height: 20, borderRadius: 10, background: c.active || c.code === "DZ" ? "#22c55e" : "#cbd5e1", opacity: c.code === "DZ" ? 0.6 : 1 }}>
                     <span style={{ position: "absolute", top: 3, left: c.active || c.code === "DZ" ? 17 : 3, width: 14, height: 14, borderRadius: 7, background: "#fff", transition: "left .15s" }} />
                   </span>
                 </button>
               </div>
               {!shippable.includes(c.code) && c.active && c.code !== "DZ" && regions.length === 0 && selected === c.code && (
-                <p style={{ fontSize: 11, color: "#b45309", margin: "6px 0 0" }}>No regions yet — add them (Region / Import JSON) before merchants can use it.</p>
+                <p style={{ fontSize: 11, color: "#b45309", margin: "6px 0 0" }}>{lt('no_regions_yet')}</p>
               )}
             </div>
           ))}
-          {!countries.length && <p style={{ padding: 14, fontSize: 13, color: "#64748b" }}>No countries</p>}
+          {!countries.length && <p style={{ padding: 14, fontSize: 13, color: "#64748b" }}>{lt('no_countries')}</p>}
         </div>
 
         <div style={{ ...card, padding: 16 }}>
@@ -289,14 +296,14 @@ export default function LocationsAdmin() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
               <div>
                 <b style={{ fontSize: 16 }}>{flag(country.code)} {country.name}</b>
-                <span style={{ fontSize: 13, color: "#64748b", marginInlineStart: 8 }}>{regions.length} {country.levels?.region?.en || "regions"} · {regions.reduce((n, r) => n + (r.localities_count || 0), 0)} {country.levels?.locality?.en || "localities"}</span>
+                <span style={{ fontSize: 13, color: "#64748b", marginInlineStart: 8 }}>{regions.length} {lt('regions')} · {regions.reduce((n, r) => n + (r.localities_count || 0), 0)} {lt('localities')}</span>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => setCountryModal({ ...EMPTY_COUNTRY, ...country })} style={btn("#f1f5f9", "#0f172a")}><Pencil size={14} /> Edit country</button>
-                <label style={btn("#f1f5f9", "#0f172a")}><Upload size={14} /> Import JSON
+                <button onClick={() => setCountryModal({ ...EMPTY_COUNTRY, ...country })} style={btn("#f1f5f9", "#0f172a")}><Pencil size={14} /> {lt('edit_country')}</button>
+                <label style={btn("#f1f5f9", "#0f172a")}><Upload size={14} /> {lt('import_json')}
                   <input type="file" accept="application/json" hidden onChange={(e) => { if (e.target.files?.[0]) importJson(e.target.files[0]); e.target.value = ""; }} />
                 </label>
-                <button onClick={() => setRegionModal({ id: "", name: "", ar_name: "", code: "", localities: [] })} style={btn()}><Plus size={14} /> Region</button>
+                <button onClick={() => setRegionModal({ id: "", name: "", ar_name: "", code: "", localities: [] })} style={btn()}><Plus size={14} /> {lt('region_btn')}</button>
               </div>
             </div>
           )}
@@ -311,13 +318,13 @@ export default function LocationsAdmin() {
             </div>
           )}
           <div style={{ position: "relative", marginBottom: 10 }}>
-            <Search size={15} style={{ position: "absolute", top: 10, left: 10, color: "#94a3b8" }} />
-            <input style={{ ...input, paddingLeft: 32 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search regions…" />
+            <Search size={15} style={{ position: "absolute", top: 10, insetInlineStart: 10, color: "#94a3b8" }} />
+            <input style={{ ...input, paddingInlineStart: 32 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder={lt('search')} />
           </div>
           {loading ? <div style={{ padding: 30, textAlign: "center" }}><Loader2 className="animate-spin" /></div> : (
             <div className="m-scroll-x"><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead><tr style={{ textAlign: "left", color: "#64748b" }}>
-                {["ID", "Code", "Name", "الاسم", "Localities", ""].map((h) => <th key={h} style={{ padding: "8px 6px", borderBottom: "1px solid #e2e8f0" }}>{h}</th>)}
+                {[lt('id'), lt('code'), lt('name'), lt('name_ar'), lt('h_localities'), ""].map((h) => <th key={h} style={{ padding: "8px 6px", borderBottom: "1px solid #e2e8f0" }}>{h}</th>)}
               </tr></thead>
               <tbody>
                 {shown.map((r) => (
@@ -328,7 +335,7 @@ export default function LocationsAdmin() {
                     <td style={{ padding: "7px 6px", direction: "rtl", textAlign: "left" }}>{r.ar_name}</td>
                     <td style={{ padding: "7px 6px" }}>{r.localities_count}</td>
                     <td style={{ padding: "7px 6px", textAlign: "right" }}>
-                      <button onClick={() => openRegion(r)} style={btn("#eff6ff", "#2563eb")}><Pencil size={13} /> Edit</button>
+                      <button onClick={() => openRegion(r)} style={btn("#eff6ff", "#2563eb")}><Pencil size={13} /> {lt('edit')}</button>
                     </td>
                   </tr>
                 ))}
