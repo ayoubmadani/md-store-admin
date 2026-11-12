@@ -575,5 +575,33 @@
     "h_reason": "Raison",
     "h_ref": "Référence",
     "h_by": "Effectué par"
+  },
+  "adminFiles": {
+    "uploaded": "{{n}} image(s) envoyée(s)",
+    "new_folder_prompt": "Nom du nouveau dossier",
+    "rename_prompt": "Nouveau nom",
+    "delete_folder_q": "Supprimer le dossier « {{name}} » ? (il doit être vide)",
+    "delete_file_q": "Supprimer définitivement cette image ? Si elle est utilisée quelque part, elle y disparaîtra.",
+    "copied": "Lien copié",
+    "title": "Fichiers admin",
+    "subtitle": "Dossiers et images réservés à l'admin — séparés des fichiers des boutiques. Glissez des images sur la page pour les envoyer ici.",
+    "move_n": "Déplacer ({{n}})",
+    "new_folder": "Nouveau dossier",
+    "uploading": "Envoi…",
+    "upload": "Envoyer des images",
+    "root": "Racine",
+    "empty": "Dossier vide — créez un dossier ou glissez des images ici",
+    "rename": "Renommer",
+    "move": "Déplacer",
+    "delete_empty": "Supprimer (vide seulement)",
+    "select": "Sélectionner",
+    "copy_link": "Copier le lien",
+    "delete": "Supprimer",
+    "moved": "Déplacé",
+    "move_folder_to": "Déplacer le dossier « {{name}} » vers…",
+    "move_images_to": "Déplacer {{n}} image(s) vers…",
+    "no_subfolders": "Aucun sous-dossier ici",
+    "cancel": "Annuler",
+    "move_here": "Déplacer ici"
   }
 }
