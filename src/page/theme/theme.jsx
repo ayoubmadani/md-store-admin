@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
 
 const api = axios.create({
@@ -83,19 +84,21 @@ function Field({ label, required, children }) {
 // ─── ThemeForm ────────────────────────────────────────────────────────────────
 // المجالات: أساسي واحد (فارغ = عام يناسب الكل) + ثانوية بلا حد — بدل «النوع» تدريجياً
 function NichePicker({ niches, nicheId, secondary, onChange }) {
+    const { t: i18t } = useTranslation();
+    const th = (k, o) => i18t(`themeAdmin.${k}`, o);
     const [q, setQ] = useState("");
     const shown = niches.filter(n => n.id !== nicheId && (!q || `${n.name_ar} ${n.name_en} ${n.name_fr}`.toLowerCase().includes(q.toLowerCase())));
     const toggle = id => onChange(secondary.includes(id) ? secondary.filter(x => x !== id) : [...secondary, id]);
     return (
         <>
-            <Field label="Primary niche (empty = general, fits every store)">
+            <Field label={th('primary_niche')}>
                 <select style={inp} value={nicheId || ""} onChange={e => onChange(secondary.filter(x => x !== e.target.value), e.target.value || null)}>
-                    <option value="">🌐 General — all niches</option>
+                    <option value="">{th('general')}</option>
                     {niches.map(n => <option key={n.id} value={n.id}>{n.icon} {n.name_en} — {n.name_ar}</option>)}
                 </select>
             </Field>
-            <Field label={`Secondary niches (${secondary.length}) — also suits`}>
-                <input style={{ ...inp, marginBottom: 8 }} value={q} onChange={e => setQ(e.target.value)} placeholder="Search niches…" />
+            <Field label={th('secondary', { n: secondary.length })}>
+                <input style={{ ...inp, marginBottom: 8 }} value={q} onChange={e => setQ(e.target.value)} placeholder={th('search_niches')} />
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxHeight: 150, overflowY: "auto" }}>
                     {shown.map(n => {
                         const on = secondary.includes(n.id);
@@ -113,6 +116,8 @@ function NichePicker({ niches, nicheId, secondary, onChange }) {
 }
 
 function ThemeForm({ initial = {}, niches = [], onSubmit, loading }) {
+    const { t: i18t } = useTranslation();
+    const th = (k, o) => i18t(`themeAdmin.${k}`, o);
     const [f, setF] = useState({
         name_en: "", name_ar: "", name_fr: "", slug: "", price: 0,
         desc_en: "", desc_ar: "", desc_fr: "", imageUrl: "", tag: "",
@@ -136,48 +141,48 @@ function ThemeForm({ initial = {}, niches = [], onSubmit, loading }) {
     return (
         <form onSubmit={handleSubmit}>
             <div className="m-stack" style={col2}>
-                <Field label="Name EN" required><input style={inp} value={f.name_en} onChange={set("name_en")} required /></Field>
-                <Field label="Name AR"><input style={inp} value={f.name_ar} onChange={set("name_ar")} dir="rtl" /></Field>
+                <Field label={th('name_en')} required><input style={inp} value={f.name_en} onChange={set("name_en")} required /></Field>
+                <Field label={th('name_ar')}><input style={inp} value={f.name_ar} onChange={set("name_ar")} dir="rtl" /></Field>
             </div>
             <div className="m-stack" style={col2}>
-                <Field label="Name FR"><input style={inp} value={f.name_fr} onChange={set("name_fr")} /></Field>
-                <Field label="Slug" required><input style={inp} value={f.slug} onChange={set("slug")} required /></Field>
+                <Field label={th('name_fr')}><input style={inp} value={f.name_fr} onChange={set("name_fr")} /></Field>
+                <Field label={th('slug')} required><input style={inp} value={f.slug} onChange={set("slug")} required /></Field>
             </div>
             <div className="m-stack" style={col2}>
-                <Field label="Price" required>
+                <Field label={th('price')} required>
                     <input style={inp} type="number" step="0.01" min="0" value={f.price} onChange={set("price")} required />
                 </Field>
             </div>
             {/* ثيم مخصص: بريد التاجر ← يراه ويثبّته هو فقط. التجربة: مخفي عن كل التجار */}
             <div className="m-stack" style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "end" }}>
-                <Field label="Custom for merchant (email) — empty = for everyone">
+                <Field label={th('owner')}>
                     <input style={inp} type="email" dir="ltr" value={f.ownerEmail || ""} onChange={set("ownerEmail")} placeholder="merchant@email.com" />
                 </Field>
                 <label style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", marginBottom: 12, border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 13, fontWeight: 700, color: f.isTesting ? "#b45309" : "#475569", background: f.isTesting ? "#fffbeb" : "#fff", cursor: "pointer" }}>
                     <input type="checkbox" checked={f.isTesting} onChange={e => setF(p => ({ ...p, isTesting: e.target.checked }))} />
-                    🧪 Testing (hidden)
+                    {th('testing')}
                 </label>
             </div>
             <NichePicker niches={niches} nicheId={f.nicheId} secondary={f.secondaryNicheIds}
                 onChange={(secondary, primary) => setF(p => ({ ...p, secondaryNicheIds: secondary, ...(primary !== undefined ? { nicheId: primary } : {}) }))} />
-            <Field label="Image URL">
+            <Field label={th('image_url')}>
                 <input style={inp} type="url" value={f.imageUrl} onChange={set("imageUrl")} placeholder="https://…" />
             </Field>
-            <Field label="Description EN">
+            <Field label={th('desc_en')}>
                 <textarea style={ta} value={f.desc_en} onChange={set("desc_en")} />
             </Field>
             <div className="m-stack" style={col2}>
-                <Field label="Desc AR"><textarea style={ta} value={f.desc_ar} onChange={set("desc_ar")} dir="rtl" /></Field>
-                <Field label="Desc FR"><textarea style={ta} value={f.desc_fr} onChange={set("desc_fr")} /></Field>
+                <Field label={th('desc_ar')}><textarea style={ta} value={f.desc_ar} onChange={set("desc_ar")} dir="rtl" /></Field>
+                <Field label={th('desc_fr')}><textarea style={ta} value={f.desc_fr} onChange={set("desc_fr")} /></Field>
             </div>
-            <Field label="Tags (comma-separated)">
+            <Field label={th('tags')}>
                 <input style={inp} value={Array.isArray(f.tag) ? f.tag.join(", ") : f.tag} onChange={set("tag")} placeholder="tag1, tag2, …" />
             </Field>
             <button
                 type="submit" disabled={loading}
                 style={{ width: "100%", padding: "11px 0", marginTop: 6, background: loading ? "#cbd5e1" : "#2563eb", border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 14, cursor: loading ? "not-allowed" : "pointer" }}
             >
-                {loading ? "Saving…" : "Save Theme"}
+                {loading ? th('saving') : th('save')}
             </button>
         </form>
     );
@@ -185,6 +190,8 @@ function ThemeForm({ initial = {}, niches = [], onSubmit, loading }) {
 
 // ─── ThemePlanModal ───────────────────────────────────────────────────────────
 function ThemePlanModal({ theme, plans, onClose, onToast }) {
+    const { t: i18t } = useTranslation();
+    const th = (k, o) => i18t(`themeAdmin.${k}`, o);
     const [assignedPlanIds, setAssignedPlanIds] = useState([]);
     const [toggling, setToggling] = useState(null); // planId being toggled    
 
@@ -203,7 +210,7 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
 
                 setAssignedPlanIds(assignedIds);
             })
-            .catch(() => onToast("Failed to load plan assignments", "error"));
+            .catch(() => onToast(th('plans_load_failed'), "error"));
     }, [theme.id]);
 
     const handleToggle = async (planId) => {
@@ -213,21 +220,21 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
             if (isAssigned) {
                 await api.delete(`/admin/theme/${theme.id}/plans/${planId}`);
                 setAssignedPlanIds(prev => prev.filter(id => id !== planId));
-                onToast("Removed from plan");
+                onToast(th('removed'));
             } else {
                 await api.post(`/admin/theme/${theme.id}/plans`, { planId });
                 setAssignedPlanIds(prev => [...prev, planId]);
-                onToast("Added to plan");
+                onToast(th('added'));
             }
         } catch {
-            onToast("Failed to update plan assignment", "error");
+            onToast(th('assign_failed'), "error");
         } finally {
             setToggling(null);
         }
     };
 
     return (
-        <Modal title={`Plan Access — ${theme.name_en || theme.slug}`} onClose={onClose}>
+        <Modal title={th('plan_access_title', { name: theme.name_en || theme.slug })} onClose={onClose}>
             {/* Theme preview strip */}
             <div style={{
                 display: "flex", alignItems: "center", gap: 12,
@@ -242,19 +249,18 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{theme.name_en}</div>
                     <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{theme.slug}</div>
                 </div>
-                <div style={{ marginLeft: "auto", fontWeight: 800, fontSize: 15, color: "#2563eb" }}>
+                <div style={{ marginInlineStart: "auto", fontWeight: 800, fontSize: 15, color: "#2563eb" }}>
                     ${Number(theme.price).toFixed(2)}
                 </div>
             </div>
 
             <p style={{ fontSize: 12, color: "#64748b", marginBottom: 16, lineHeight: 1.6 }}>
-                Select which subscription plans include this theme at no extra charge.
-                Users on selected plans can install it for free.
+                {th('plan_access_hint')}
             </p>
 
             {plans.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "32px 0", color: "#94a3b8", fontSize: 13 }}>
-                    No plans found. Create plans in the subscription section first.
+                    {th('no_plans')}
                 </div>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -290,10 +296,10 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
                                     <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{plan.name}</div>
                                     <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
                                         {Number(plan.monthlyPrice) > 0
-                                            ? `${Number(plan.monthlyPrice).toFixed(2)} DZD / mo`
-                                            : "Free plan"
+                                            ? th('per_mo', { price: Number(plan.monthlyPrice).toFixed(2) })
+                                            : th('free_plan')
                                         }
-                                        {Number(plan.yearlyPrice) > 0 && ` · ${Number(plan.yearlyPrice).toFixed(2)} DZD / yr`}
+                                        {Number(plan.yearlyPrice) > 0 && th('per_yr', { price: Number(plan.yearlyPrice).toFixed(2) })}
                                     </div>
                                 </div>
 
@@ -319,8 +325,7 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
 
             <div style={{ marginTop: 20, padding: "12px 14px", background: "#fffbeb", borderRadius: 8, border: "1px solid #fde68a" }}>
                 <p style={{ margin: 0, fontSize: 11, color: "#92400e", lineHeight: 1.6 }}>
-                    <strong>Note:</strong> Themes not included in any plan will still be installable
-                    by users but will charge from their wallet balance (${Number(theme.price).toFixed(2)}).
+                    <strong>{th('note')}</strong> {th('note_text', { price: `$${Number(theme.price).toFixed(2)}` })}
                 </p>
             </div>
         </Modal>
@@ -329,6 +334,8 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
 
 // ─── ThemeCard ────────────────────────────────────────────────────────────────
 function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
+    const { t: i18t } = useTranslation();
+    const th = (k, o) => i18t(`themeAdmin.${k}`, o);
 
     const btnBase = {
         flex: 1, padding: "7px 0", background: "#f8fafc", border: "1px solid #e2e8f0",
@@ -354,7 +361,7 @@ function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
                 </span>
                 {(theme.isTesting || theme.ownerEmail) && (
                     <span title={theme.ownerEmail || ""} style={{ position: "absolute", bottom: 8, left: 8, maxWidth: "85%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", background: theme.isTesting ? "#f59e0b" : "#7c3aed", color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 9px", borderRadius: 20 }}>
-                        {theme.isTesting ? "🧪 Testing" : `👤 ${theme.ownerEmail}`}
+                        {theme.isTesting ? th('testing_badge') : `👤 ${theme.ownerEmail}`}
                     </span>
                 )}
             </div>
@@ -385,7 +392,7 @@ function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
                         onMouseEnter={e => { e.currentTarget.style.background = "#dbeafe"; e.currentTarget.style.borderColor = "#93c5fd"; e.currentTarget.style.color = "#1d4ed8"; }}
                         onMouseLeave={e => { e.currentTarget.style.background = "#f8fafc"; e.currentTarget.style.borderColor = "#e2e8f0"; e.currentTarget.style.color = "#475569"; }}
                     >
-                        <EditIcon /> Edit
+                        <EditIcon /> {th('edit')}
                     </button>
 
                     <button
@@ -402,7 +409,7 @@ function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
                         onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; }}
                     >
                         <span style={{ width: 8, height: 8, borderRadius: "50%", background: theme.isActive ? "#22c55e" : "#94a3b8", display: "inline-block" }} />
-                        {theme.isActive ? "Active" : "Inactive"}
+                        {theme.isActive ? th('active') : th('inactive')}
                     </button>
 
                     <button
@@ -428,7 +435,7 @@ function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
                     onMouseEnter={e => { e.currentTarget.style.background = "#ede9fe"; e.currentTarget.style.borderColor = "#c4b5fd"; }}
                     onMouseLeave={e => { e.currentTarget.style.background = "#faf5ff"; e.currentTarget.style.borderColor = "#e9d5ff"; }}
                 >
-                    <CrownIcon size={16} /> Manage Plan Access
+                    <CrownIcon size={16} /> {th('manage_plans')}
                 </button>
             </div>
         </div>
@@ -447,6 +454,8 @@ function Stat({ label, value, accent }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ThemePage() {
+    const { t: i18t } = useTranslation();
+    const th = (k, o) => i18t(`themeAdmin.${k}`, o);
     const [themes, setThemes] = useState([]);
     const [plans, setPlans] = useState([]);
     const [meta, setMeta] = useState({ totalItems: 0, totalPages: 1, currentPage: 1 });
@@ -488,7 +497,7 @@ export default function ThemePage() {
             const res = await api.get("/theme/admin-list", { params });
             setThemes(res.data.data ?? []);
             setMeta(res.data.meta ?? { totalItems: 0, totalPages: 1, currentPage: 1 });
-        } catch { showToast("Failed to load themes", "error"); }
+        } catch { showToast(th('load_failed'), "error"); }
         finally { setLoading(false); }
     }, [query, filterType, filterNiche, page]);
 
@@ -501,28 +510,28 @@ export default function ThemePage() {
 
     const handleCreate = async dto => {
         setSaving(true);
-        try { await api.post("/theme", [dto]); showToast("Theme created!"); setModal(null); loadThemes(); }
-        catch { showToast("Create failed", "error"); }
+        try { await api.post("/theme", [dto]); showToast(th('created')); setModal(null); loadThemes(); }
+        catch { showToast(th('create_failed'), "error"); }
         setSaving(false);
     };
 
     const handleUpdate = async dto => {
         setSaving(true);
-        try { await api.patch(`/theme/${editing.id}`, dto); showToast("Theme updated!"); setModal(null); setEditing(null); loadThemes(); }
-        catch { showToast("Update failed", "error"); }
+        try { await api.patch(`/theme/${editing.id}`, dto); showToast(th('updated')); setModal(null); setEditing(null); loadThemes(); }
+        catch { showToast(th('update_failed'), "error"); }
         setSaving(false);
     };
 
     const handleDelete = async id => {
-        if (!confirm("Delete this theme?")) return;
-        try { await api.delete(`/admin/theme/${id}`); showToast("Deleted"); loadThemes(); }
-        catch { showToast("Delete failed", "error"); }
+        if (!confirm(th('delete_q'))) return;
+        try { await api.delete(`/admin/theme/${id}`); showToast(th('deleted')); loadThemes(); }
+        catch { showToast(th('delete_failed'), "error"); }
     };
 
     const handleToggle = async (id, currentStatus) => {
-        if (!confirm(`${currentStatus ? "Deactivate" : "Activate"} this theme?`)) return;
-        try { await api.patch(`/theme/${id}`, { isActive: !currentStatus }); showToast(`Theme ${!currentStatus ? "Activated" : "Deactivated"}!`); loadThemes(); }
-        catch { showToast("Update failed", "error"); }
+        if (!confirm(currentStatus ? th('deactivate_q') : th('activate_q'))) return;
+        try { await api.patch(`/theme/${id}`, { isActive: !currentStatus }); showToast(!currentStatus ? th('activated') : th('deactivated')); loadThemes(); }
+        catch { showToast(th('update_failed'), "error"); }
     };
 
     const openPlanModal  = (theme) => { setPlanTarget(theme); setModal("plans"); };
@@ -559,30 +568,30 @@ export default function ThemePage() {
                         <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }}><SearchIcon /></span>
                         <input
                             value={query} onChange={e => setQuery(e.target.value)}
-                            placeholder="Search themes…"
+                            placeholder={th('search')}
                             style={{ ...inp, paddingLeft: 36, width: "100%", maxWidth: 340 }}
                         />
                     </div>
 
                     {/* فلتر بالمجال فقط (أساسي أو ثانوي) — قائمة منسدلة */}
                     <select className="m-full" value={filterNiche} onChange={e => { setFilterNiche(e.target.value); setPage(1); }} style={{ ...inp, width: 260 }}>
-                        <option value="">All niches</option>
+                        <option value="">{th('all_niches')}</option>
                         {niches.map(n => <option key={n.id} value={n.id}>{n.icon} {n.name_en} — {n.name_ar}</option>)}
                     </select>
 
                     <div className="m-hide" style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
-                        <button style={btnOutline(viewMode === "grid")} onClick={() => setViewMode("grid")} title="Grid view"><GridIcon /></button>
-                        <button style={btnOutline(viewMode === "list")} onClick={() => setViewMode("list")} title="List view"><ListIcon /></button>
-                        <button style={btnPrimary} onClick={() => setModal("create")}><PlusIcon /> New Theme</button>
+                        <button style={btnOutline(viewMode === "grid")} onClick={() => setViewMode("grid")} title={th('grid')}><GridIcon /></button>
+                        <button style={btnOutline(viewMode === "list")} onClick={() => setViewMode("list")} title={th('list')}><ListIcon /></button>
+                        <button style={btnPrimary} onClick={() => setModal("create")}><PlusIcon /> {th('new')}</button>
                     </div>
                 </div>
 
                 {/* ── Stats ── */}
                 <div style={{ display: "flex", gap: 10 }}>
-                    <Stat label="Total" value={meta.totalItems} accent="#2563eb" />
-                    <Stat label="Page" value={`${meta.currentPage} / ${meta.totalPages}`} />
-                    <Stat label="Niches" value={niches.length} />
-                    <Stat label="Plans" value={plans.length} accent="#7c3aed" />
+                    <Stat label={th('s_total')} value={meta.totalItems} accent="#2563eb" />
+                    <Stat label={th('s_page')} value={`${meta.currentPage} / ${meta.totalPages}`} />
+                    <Stat label={th('s_niches')} value={niches.length} />
+                    <Stat label={th('s_plans')} value={plans.length} accent="#7c3aed" />
                 </div>
 
                 {/* ── Content ── */}
@@ -595,8 +604,8 @@ export default function ThemePage() {
                 ) : themes.length === 0 ? (
                     <div style={{ textAlign: "center", padding: "80px 0" }}>
                         <div style={{ fontSize: 44, marginBottom: 10 }}>◈</div>
-                        <div style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8" }}>No themes found</div>
-                        <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>Try adjusting your search or filters</div>
+                        <div style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8" }}>{th('empty')}</div>
+                        <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>{th('empty_hint')}</div>
                     </div>
                 ) : viewMode === "grid" ? (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 14 }}>
@@ -628,11 +637,11 @@ export default function ThemePage() {
                                         <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{t.slug}</div>
                                     </div>
                                     {tName && <span style={{ padding: "3px 10px", background: "#eff6ff", color: "#2563eb", borderRadius: 20, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{tName}</span>}
-                                    <div style={{ fontSize: 14, fontWeight: 800, color: "#2563eb", minWidth: 56, textAlign: "right" }}>${Number(t.price).toFixed(2)}</div>
+                                    <div style={{ fontSize: 14, fontWeight: 800, color: "#2563eb", minWidth: 56, textAlign: "end" }}>${Number(t.price).toFixed(2)}</div>
                                     <div style={{ display: "flex", gap: 6 }}>
                                         <button onClick={() => openPlanModal(t)}
                                             style={{ padding: "7px 10px", border: "1px solid #e9d5ff", borderRadius: 7, background: "#faf5ff", color: "#7c3aed", cursor: "pointer" }}
-                                            title="Manage plan access"
+                                            title={th('manage_access')}
                                             onMouseEnter={e => { e.currentTarget.style.background = "#ede9fe"; }}
                                             onMouseLeave={e => { e.currentTarget.style.background = "#faf5ff"; }}>
                                             <CrownIcon />
@@ -683,12 +692,12 @@ export default function ThemePage() {
 
             {/* ── Modals ── */}
             {modal === "create" && (
-                <Modal title="Create New Theme" onClose={() => setModal(null)} wide>
+                <Modal title={th('create_title')} onClose={() => setModal(null)} wide>
                     <ThemeForm niches={niches} onSubmit={handleCreate} loading={saving} />
                 </Modal>
             )}
             {modal === "edit" && editing && (
-                <Modal title={`Edit — ${editing.name_en || editing.slug}`} onClose={() => { setModal(null); setEditing(null); }} wide>
+                <Modal title={th('edit_title', { name: editing.name_en || editing.slug })} onClose={() => { setModal(null); setEditing(null); }} wide>
                     <ThemeForm initial={editing} niches={niches} onSubmit={handleUpdate} loading={saving} />
                 </Modal>
             )}
