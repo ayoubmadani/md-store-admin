@@ -501,7 +501,8 @@
     "total": "Total des offres",
     "active_count": "Actives",
     "empty": "Aucune offre.",
-    "create_first": "Créer la première offre →"
+    "create_first": "Créer la première offre →",
+    "unlimited_hint": "-1 = illimité, pour chaque limite"
   },
   "ctheme": {
     "st_queued": "Génération",

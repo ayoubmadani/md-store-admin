@@ -69,10 +69,13 @@ const Badge = ({ children, variant }) => {
   );
 };
 
+// -1 = بلا حد في كل الحدود
+const lim = (n) => (Number(n) < 0 ? '∞' : n);
+
 const FeaturePill = ({ icon: Icon, label, value }) => (
   <div className="flex items-center gap-1.5 bg-gray-50 rounded-xl px-2.5 py-1.5">
     <Icon size={12} className="text-blue-500 shrink-0" />
-    <span className="text-[11px] font-semibold text-gray-700">{value} {label}</span>
+    <span className="text-[11px] font-semibold text-gray-700">{lim(value)} {label}</span>
   </div>
 );
 
@@ -140,18 +143,18 @@ const PlanCard = ({ plan, onEdit, onDelete, onToggle }) => {
         <FeaturePill icon={Download}   label={t('plan.f_ali')} value={f.aliexpressImportsPerDay ?? 10} />
         <FeaturePill icon={Truck}      label={t('plan.f_shipping')} value={f.shippingProfileNumber ?? 3} />
         <FeaturePill icon={Images}     label={t('plan.f_images')} value={f.imagePagesPerMonth ?? 0} />
-        <FeaturePill icon={ShoppingCart} label={t('plan.f_orders')} value={(f.orderNumber ?? -1) < 0 ? '∞' : f.orderNumber} />
+        <FeaturePill icon={ShoppingCart} label={t('plan.f_orders')} value={f.orderNumber ?? -1} />
         <FeaturePill icon={TrendingUp} label={t('plan.f_fee')} value={Number(f.commission ?? 0)} />
-        <FeaturePill icon={Wallet}     label={t('plan.f_debt')} value={Number(f.maxDebt ?? 0) < 0 ? '∞' : Number(f.maxDebt ?? 0)} />
+        <FeaturePill icon={Wallet}     label={t('plan.f_debt')} value={Number(f.maxDebt ?? 0)} />
         {f.isNtfy && (
           <div className="col-span-2 flex items-center gap-1.5 bg-blue-50 rounded-xl px-2.5 py-1.5">
             <Bell size={12} className="text-blue-500" />
             <span className="text-[11px] font-semibold text-blue-700">{t('plan.notif_on')}</span>
           </div>
         )}
-        {(f.pixelFacebookNumber > 0 || f.pixelTiktokNumber > 0) && (
+        {(f.pixelFacebookNumber !== 0 || f.pixelTiktokNumber !== 0) && (
           <div className="col-span-2 text-[11px] text-gray-400 font-medium px-1">
-            {t('plan.pixels')}: {f.pixelFacebookNumber} FB · {f.pixelTiktokNumber} TT
+            {t('plan.pixels')}: {lim(f.pixelFacebookNumber)} FB · {lim(f.pixelTiktokNumber)} TT
           </div>
         )}
       </div>
@@ -283,30 +286,31 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
           {/* Features */}
           <section className="flex flex-col gap-4 pt-4 border-t border-gray-100">
             <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">{t('plan.features')}</p>
+            <p className="text-[11px] text-gray-400 -mt-2">{t('plan.unlimited_hint')}</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('plan.l_stores')}>
-                <NumberInput value={form.features.storeNumber} onChange={v => setFeature('storeNumber', v)} />
+                <NumberInput value={form.features.storeNumber} onChange={v => setFeature('storeNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_products')}>
-                <NumberInput value={form.features.productNumber} onChange={v => setFeature('productNumber', v)} />
+                <NumberInput value={form.features.productNumber} onChange={v => setFeature('productNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_landing')}>
-                <NumberInput value={form.features.landingPageNumber} onChange={v => setFeature('landingPageNumber', v)} />
+                <NumberInput value={form.features.landingPageNumber} onChange={v => setFeature('landingPageNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_domains')}>
-                <NumberInput value={form.features.domainNumber} onChange={v => setFeature('domainNumber', v)} />
+                <NumberInput value={form.features.domainNumber} onChange={v => setFeature('domainNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_members')}>
-                <NumberInput value={form.features.maxMembers} onChange={v => setFeature('maxMembers', v)} />
+                <NumberInput value={form.features.maxMembers} onChange={v => setFeature('maxMembers', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_ali')}>
-                <NumberInput value={form.features.aliexpressImportsPerDay} onChange={v => setFeature('aliexpressImportsPerDay', v)} />
+                <NumberInput value={form.features.aliexpressImportsPerDay} onChange={v => setFeature('aliexpressImportsPerDay', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_shipping')}>
-                <NumberInput value={form.features.shippingProfileNumber} onChange={v => setFeature('shippingProfileNumber', v)} />
+                <NumberInput value={form.features.shippingProfileNumber} onChange={v => setFeature('shippingProfileNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_images')}>
-                <NumberInput value={form.features.imagePagesPerMonth} onChange={v => setFeature('imagePagesPerMonth', v)} />
+                <NumberInput value={form.features.imagePagesPerMonth} onChange={v => setFeature('imagePagesPerMonth', v)} min={-1} />
               </Field>
               {/* حصة الطلبات: تُحسب عند الدخول؛ فوقها سعر كل طلب يُضاف للدين؛ فوق حد الدين تُخفى بيانات الزبون حتى يدفع التاجر */}
               <Field label={t('plan.l_orders')}>
@@ -319,10 +323,10 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
                 <NumberInput value={form.features.maxDebt} onChange={v => setFeature('maxDebt', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_fb')}>
-                <NumberInput value={form.features.pixelFacebookNumber} onChange={v => setFeature('pixelFacebookNumber', v)} />
+                <NumberInput value={form.features.pixelFacebookNumber} onChange={v => setFeature('pixelFacebookNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_tt')}>
-                <NumberInput value={form.features.pixelTiktokNumber} onChange={v => setFeature('pixelTiktokNumber', v)} />
+                <NumberInput value={form.features.pixelTiktokNumber} onChange={v => setFeature('pixelTiktokNumber', v)} min={-1} />
               </Field>
             </div>
             <Toggle checked={form.features.isNtfy} onChange={v => setFeature('isNtfy', v)} label={t('plan.l_ntfy')} />

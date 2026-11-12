@@ -501,7 +501,8 @@
     "total": "Total plans",
     "active_count": "Active",
     "empty": "No plans yet.",
-    "create_first": "Create your first plan →"
+    "create_first": "Create your first plan →",
+    "unlimited_hint": "-1 = unlimited, in every limit"
   },
   "ctheme": {
     "st_queued": "Generating",

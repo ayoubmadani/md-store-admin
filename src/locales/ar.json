@@ -501,7 +501,8 @@
     "total": "عدد الخطط",
     "active_count": "المفعّلة",
     "empty": "لا خطط بعد.",
-    "create_first": "أنشئ أول خطة ←"
+    "create_first": "أنشئ أول خطة ←",
+    "unlimited_hint": "-1 = بلا حد، في كل الحدود"
   },
   "ctheme": {
     "st_queued": "قيد الإنشاء",
