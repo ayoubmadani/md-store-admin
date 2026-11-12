@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { colName } from "../../lib/csv";
 
@@ -12,6 +13,7 @@ const asNumber = (v) => {
 
 // sumHeaders: أسماء الأعمدة التي تُجمع (مثل «المبلغ»)؛ بدونها تُجمع كل الأعمدة الرقمية
 export default function SpreadsheetView({ rows, sumHeaders = null }) {
+  const { t } = useTranslation();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState(null); // { col, dir }
   const header = rows[0] ?? [];
@@ -50,17 +52,17 @@ export default function SpreadsheetView({ rows, sumHeaders = null }) {
 
   const toggleSort = (col) => setSort((s) => (s?.col !== col ? { col, dir: "asc" } : s.dir === "asc" ? { col, dir: "desc" } : null));
   const cell = { border, padding: "5px 9px", whiteSpace: "nowrap", fontSize: 12.5 };
-  const gutter = { ...cell, background: "#f4f4f5", color: "#71717a", textAlign: "center", fontWeight: 600, position: "sticky", right: 0, zIndex: 1, minWidth: 38 };
+  const gutter = { ...cell, background: "#f4f4f5", color: "#71717a", textAlign: "center", fontWeight: 600, position: "sticky", insetInlineStart: 0, zIndex: 1, minWidth: 38 };
 
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderBottom: border, background: "#fafafa" }}>
         <div style={{ position: "relative", width: 260 }}>
           <Search size={14} style={{ position: "absolute", top: 9, right: 9, color: "#a1a1aa" }} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث في الخانات…"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('sheet.search')}
             style={{ width: "100%", boxSizing: "border-box", padding: "6px 30px 6px 10px", border, borderRadius: 6, fontSize: 12.5, outline: "none" }} />
         </div>
-        <span style={{ fontSize: 12, color: "#71717a" }}>{shown.length} سطر{q ? ` من ${body.length}` : ""} · {width} أعمدة</span>
+        <span style={{ fontSize: 12, color: "#71717a" }}>{t('sheet.rows', { n: shown.length })}{q ? t('sheet.of', { n: body.length }) : ""} · {t('sheet.cols', { n: width })}</span>
       </div>
       <div style={{ overflow: "auto", maxHeight: "65vh" }}>
         <table style={{ borderCollapse: "collapse", minWidth: "100%", background: "#fff" }}>
@@ -74,8 +76,8 @@ export default function SpreadsheetView({ rows, sumHeaders = null }) {
             <tr>
               <th style={{ ...gutter, zIndex: 3 }}>1</th>
               {Array.from({ length: width }, (_, c) => (
-                <th key={c} onClick={() => toggleSort(c)} title="ترتيب"
-                  style={{ ...cell, background: "#e0f2fe", color: "#0c4a6e", fontWeight: 800, textAlign: "right", cursor: "pointer", userSelect: "none" }}>
+                <th key={c} onClick={() => toggleSort(c)} title={t('sheet.sort')}
+                  style={{ ...cell, background: "#e0f2fe", color: "#0c4a6e", fontWeight: 800, textAlign: "start", cursor: "pointer", userSelect: "none" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                     {header[c] ?? ""}
                     {sort?.col === c ? (sort.dir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} style={{ opacity: 0.35 }} />}
@@ -93,7 +95,7 @@ export default function SpreadsheetView({ rows, sumHeaders = null }) {
                   const num = numericCols.has(c) ? asNumber(v) : null;
                   return (
                     <td key={c} dir={num !== null ? "ltr" : "auto"}
-                      style={{ ...cell, textAlign: num !== null ? "left" : "right", color: num !== null && String(v).startsWith("-") ? "#dc2626" : num !== null && String(v).startsWith("+") ? "#16a34a" : "#18181b" }}>
+                      style={{ ...cell, textAlign: num !== null ? "left" : "start", color: num !== null && String(v).startsWith("-") ? "#dc2626" : num !== null && String(v).startsWith("+") ? "#16a34a" : "#18181b" }}>
                       {v}
                     </td>
                   );
@@ -107,7 +109,7 @@ export default function SpreadsheetView({ rows, sumHeaders = null }) {
                 <td style={{ ...gutter, background: "#fef9c3" }}>Σ</td>
                 {Array.from({ length: width }, (_, c) => (
                   <td key={c} dir="ltr" style={{ ...cell, background: "#fef9c3", fontWeight: 800, textAlign: "left" }}>
-                    {c in totals ? Math.round(totals[c] * 100) / 100 : c === 0 ? "المجموع" : ""}
+                    {c in totals ? Math.round(totals[c] * 100) / 100 : c === 0 ? t('sheet.total') : ""}
                   </td>
                 ))}
               </tr>
