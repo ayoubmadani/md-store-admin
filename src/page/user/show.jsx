@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
@@ -53,9 +54,11 @@ function RoleBadge({ role }) {
   );
 }
 function VerifiedBadge({ verified }) {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 11px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: verified ? "#dcfce7" : "#f1f5f9", color: verified ? "#16a34a" : "#94a3b8" }}>
-      {verified ? <><CheckIcon /> Verified</> : "Unverified"}
+      {verified ? <><CheckIcon /> {ut('verified')}</> : ut('unverified')}
     </span>
   );
 }
@@ -125,23 +128,25 @@ function ModalShell({ title, onClose, children }) {
 
 // ─── Recharge wallet modal ────────────────────────────────────────────────────
 function RechargeModal({ onClose, onSubmit, loading }) {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState(""); // إلزامي — يُحفظ في السجل المالي للتاجر
   const invalid = !amount || Number(amount) <= 0 || reason.trim().length < 3;
   return (
-    <ModalShell title="Recharge Wallet" onClose={onClose}>
-      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>Amount (DZD)</label>
+    <ModalShell title={ut('recharge_title')} onClose={onClose}>
+      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>{ut('amount')}</label>
       <input type="number" min="0" step="1" value={amount} onChange={e => setAmount(e.target.value)}
         placeholder="0.00" style={inp} autoFocus />
-      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", margin: "14px 0 6px" }}>السبب (إلزامي — يظهر في السجل المالي)</label>
+      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", margin: "14px 0 6px" }}>{ut('reason')}</label>
       <textarea value={reason} onChange={e => setReason(e.target.value)} maxLength={300} rows={3} dir="auto"
-        placeholder="مثلاً: تعويض عن عطل في التوصيل، هدية إطلاق، تصحيح خطأ في الدفع…" style={{ ...inp, resize: "vertical" }} />
+        placeholder={ut('reason_ph')} style={{ ...inp, resize: "vertical" }} />
       <button
         disabled={loading || invalid}
         onClick={() => onSubmit(Number(amount), reason.trim())}
         style={{ width: "100%", marginTop: 16, padding: "10px 0", border: "none", borderRadius: 8, background: invalid ? "#e2e8f0" : "#16a34a", color: "#fff", fontWeight: 700, fontSize: 13, cursor: (loading || invalid) ? "not-allowed" : "pointer" }}
       >
-        {loading ? "Processing…" : "Recharge"}
+        {loading ? ut('processing') : ut('recharge')}
       </button>
     </ModalShell>
   );
@@ -149,23 +154,25 @@ function RechargeModal({ onClose, onSubmit, loading }) {
 
 // ─── رسالة بريد لهذا التاجر وحده (حملة بتاجر واحد: تُحفظ في «الحملات السابقة»، ولا تصل لمن ألغى الاشتراك)
 function MessageModal({ email, onClose, onSubmit, loading }) {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const invalid = !subject.trim() || !body.trim();
   return (
-    <ModalShell title="إرسال رسالة بريد" onClose={onClose}>
+    <ModalShell title={ut('msg_title')} onClose={onClose}>
       <p dir="ltr" style={{ margin: "0 0 12px", fontSize: 12, color: "#64748b", wordBreak: "break-all" }}>{email}</p>
-      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>الموضوع</label>
+      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>{ut('subject')}</label>
       <input dir="auto" maxLength={255} value={subject} onChange={e => setSubject(e.target.value)} style={inp} autoFocus />
-      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", margin: "14px 0 6px" }}>النص</label>
+      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", margin: "14px 0 6px" }}>{ut('body')}</label>
       <textarea dir="auto" rows={7} value={body} onChange={e => setBody(e.target.value)} style={{ ...inp, resize: "vertical" }} />
-      <p style={{ margin: "6px 0 0", fontSize: 11, color: "#94a3b8" }}>{"المتغيرات: {name} اسم التاجر، {email} بريده."}</p>
+      <p style={{ margin: "6px 0 0", fontSize: 11, color: "#94a3b8" }}>{ut('vars')}</p>
       <button
         disabled={loading || invalid}
         onClick={() => onSubmit(subject.trim(), body.trim())}
         style={{ width: "100%", marginTop: 16, padding: "10px 0", border: "none", borderRadius: 8, background: invalid ? "#e2e8f0" : "#2563eb", color: "#fff", fontWeight: 700, fontSize: 13, cursor: (loading || invalid) ? "not-allowed" : "pointer" }}
       >
-        {loading ? "جارٍ الإرسال…" : "إرسال"}
+        {loading ? ut('sending') : ut('send')}
       </button>
     </ModalShell>
   );
@@ -174,21 +181,23 @@ function MessageModal({ email, onClose, onSubmit, loading }) {
 // ─── Delete account modal ─────────────────────────────────────────────────────
 // حذف نهائي: يجب كتابة البريد كما هو للتأكيد
 function DeleteUserModal({ email, onClose, onConfirm, loading }) {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   const [typed, setTyped] = useState("");
   const ok = typed.trim().toLowerCase() === String(email).toLowerCase();
   return (
-    <ModalShell title="Delete account" onClose={onClose}>
+    <ModalShell title={ut('delete_title')} onClose={onClose}>
       <p style={{ margin: "0 0 12px", fontSize: 13, color: "#475569", lineHeight: 1.6 }}>
-        This permanently deletes <b>{email}</b> with all its stores, products, orders, subscriptions, wallet and images. This cannot be undone.
+        <span dangerouslySetInnerHTML={{ __html: ut('delete_text', { email: String(email).replace(/[<>&"]/g, "") }) }} />
       </p>
-      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>Type the email to confirm</label>
+      <label style={{ fontSize: 12, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>{ut('type_email')}</label>
       <input value={typed} onChange={e => setTyped(e.target.value)} placeholder={email} style={inp} autoFocus />
       <button
         disabled={loading || !ok}
         onClick={onConfirm}
         style={{ width: "100%", marginTop: 16, padding: "10px 0", border: "none", borderRadius: 8, background: ok ? "#dc2626" : "#e2e8f0", color: "#fff", fontWeight: 700, fontSize: 13, cursor: (loading || !ok) ? "not-allowed" : "pointer" }}
       >
-        {loading ? "Deleting…" : "Delete permanently"}
+        {loading ? ut('deleting') : ut('delete_perm')}
       </button>
     </ModalShell>
   );
@@ -196,6 +205,8 @@ function DeleteUserModal({ email, onClose, onConfirm, loading }) {
 
 // ─── Assign theme modal ───────────────────────────────────────────────────────
 function AssignThemeModal({ onClose, onAssign, assigning }) {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   const [themes, setThemes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -215,31 +226,31 @@ function AssignThemeModal({ onClose, onAssign, assigning }) {
   });
 
   return (
-    <ModalShell title="Assign Theme to User" onClose={onClose}>
+    <ModalShell title={ut('assign_theme_title')} onClose={onClose}>
       <div style={{ position: "relative", marginBottom: 12 }}>
         <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }}><SearchIcon /></span>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by name, slug or id…" style={{ ...inp, paddingLeft: 34 }} />
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder={ut('search_theme')} style={{ ...inp, paddingInlineStart: 34 }} />
       </div>
       {loading ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {Array(4).fill(0).map((_, i) => <div key={i} style={{ height: 44, borderRadius: 8, background: "#f1f5f9" }} />)}
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "20px 0", color: "#94a3b8", fontSize: 13 }}>No themes found</div>
+        <div style={{ textAlign: "center", padding: "20px 0", color: "#94a3b8", fontSize: 13 }}>{ut('no_themes')}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflow: "auto" }}>
           {filtered.map(t => (
             <div key={t.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", background: "#f8fafc", borderRadius: 8 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 13, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name_en}</div>
-                <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.price ? `${t.price} DZD` : "Free"}</div>
+                <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.price ? `${t.price} DZD` : ut('free')}</div>
               </div>
               <button
                 disabled={assigning}
                 onClick={() => onAssign(t.id)}
                 style={{ padding: "6px 12px", border: "1px solid #e2e8f0", borderRadius: 7, background: "#fff", color: "#2563eb", cursor: assigning ? "not-allowed" : "pointer", fontSize: 11, fontWeight: 700, flexShrink: 0 }}
               >
-                Assign
+                {ut('assign')}
               </button>
             </div>
           ))}
@@ -251,6 +262,8 @@ function AssignThemeModal({ onClose, onAssign, assigning }) {
 
 // ─── Assign plan modal ────────────────────────────────────────────────────────
 function AssignPlanModal({ onClose, onAssign, assigning }) {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [billingInterval, setBillingInterval] = useState("month");
@@ -263,12 +276,12 @@ function AssignPlanModal({ onClose, onAssign, assigning }) {
   }, []);
 
   return (
-    <ModalShell title="Assign Plan to User" onClose={onClose}>
+    <ModalShell title={ut('assign_plan_title')} onClose={onClose}>
       <div style={{ display: "flex", gap: 6, marginBottom: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: 4 }}>
         {["month", "year"].map(iv => (
           <button key={iv} onClick={() => setBillingInterval(iv)}
             style={{ flex: 1, padding: "7px 0", border: "none", borderRadius: 6, background: billingInterval === iv ? "#fff" : "transparent", color: billingInterval === iv ? "#0f172a" : "#94a3b8", fontWeight: 700, fontSize: 12, cursor: "pointer", boxShadow: billingInterval === iv ? "0 1px 3px rgba(0,0,0,.1)" : "none", textTransform: "capitalize" }}>
-            {iv}ly
+            {iv === "year" ? ut('yearly') : ut('monthly')}
           </button>
         ))}
       </div>
@@ -277,7 +290,7 @@ function AssignPlanModal({ onClose, onAssign, assigning }) {
           {Array(3).fill(0).map((_, i) => <div key={i} style={{ height: 52, borderRadius: 8, background: "#f1f5f9" }} />)}
         </div>
       ) : plans.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "20px 0", color: "#94a3b8", fontSize: 13 }}>No plans found</div>
+        <div style={{ textAlign: "center", padding: "20px 0", color: "#94a3b8", fontSize: 13 }}>{ut('no_plans')}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflow: "auto" }}>
           {plans.map(p => {
@@ -288,17 +301,17 @@ function AssignPlanModal({ onClose, onAssign, assigning }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{ fontWeight: 600, fontSize: 13, color: "#0f172a", textTransform: "capitalize" }}>{p.name}</span>
                     {!p.isActive && (
-                      <span style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", background: "#f1f5f9", padding: "1px 6px", borderRadius: 20 }}>Inactive</span>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", background: "#f1f5f9", padding: "1px 6px", borderRadius: 20 }}>{ut('inactive')}</span>
                     )}
                   </div>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{Number(price) > 0 ? `${fmtNum(price)} ${p.currency ?? "DZD"} / ${billingInterval}` : "Free"}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{Number(price) > 0 ? `${fmtNum(price)} ${p.currency ?? "DZD"} / ${billingInterval === "year" ? ut('per_year') : ut('per_month')}` : ut('free')}</div>
                 </div>
                 <button
                   disabled={assigning}
                   onClick={() => onAssign(p.id, billingInterval)}
                   style={{ padding: "6px 12px", border: "1px solid #e2e8f0", borderRadius: 7, background: "#fff", color: "#2563eb", cursor: assigning ? "not-allowed" : "pointer", fontSize: 11, fontWeight: 700, flexShrink: 0 }}
                 >
-                  Assign
+                  {ut('assign')}
                 </button>
               </div>
             );
@@ -311,6 +324,8 @@ function AssignPlanModal({ onClose, onAssign, assigning }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function UserShow() {
+  const { t: i18t } = useTranslation();
+  const ut = (k, o) => i18t(`userShow.${k}`, o);
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -351,7 +366,7 @@ export default function UserShow() {
       setUser(res.data.data ?? res.data);
     } catch (err) {
       if (err?.response?.status === 404) setNotFound(true);
-      else showToast("Failed to load user", "error");
+      else showToast(ut('load_failed'), "error");
     } finally {
       setLoading(false);
     }
@@ -383,11 +398,11 @@ export default function UserShow() {
     setRecharging(true);
     try {
       await api.post(`/admin/users/${id}/wallet/recharge`, { amount, reason });
-      showToast("Wallet recharged ✓");
+      showToast(ut('recharged'));
       setShowRecharge(false);
       loadWallet();
     } catch (err) {
-      showToast(err?.response?.data?.message ?? "Recharge failed", "error");
+      showToast(err?.response?.data?.message ?? ut('recharge_failed'), "error");
     }
     setRecharging(false);
   };
@@ -397,12 +412,12 @@ export default function UserShow() {
     try {
       const { data: c } = await api.post("/admin/campaigns", { subject, body, filters: { userIds: [id] } });
       const { data: r } = await api.post(`/admin/campaigns/${c.id}/send`, { size: 1 });
-      if (r.sent > 0) { showToast("تم إرسال الرسالة ✓"); setShowMessage(false); }
-      else showToast(r.failed > 0 ? "فشل الإرسال" : "لم تُرسل: التاجر ألغى الاشتراك", "error");
+      if (r.sent > 0) { showToast(ut('msg_sent')); setShowMessage(false); }
+      else showToast(r.failed > 0 ? ut('msg_failed') : ut('msg_unsub'), "error");
     } catch (err) {
       const m = err?.response?.data?.message;
       const text = Array.isArray(m) ? m[0] : m;
-      showToast(text === "لا يوجد مستخدم بهذه الشروط" ? "لا يمكن مراسلته: ألغى الاشتراك أو ليس تاجراً" : (text ?? "فشل الإرسال"), "error");
+      showToast(text === "لا يوجد مستخدم بهذه الشروط" ? ut('msg_cannot') : (text ?? ut('msg_failed')), "error");
     }
     setMessaging(false);
   };
@@ -411,11 +426,11 @@ export default function UserShow() {
     setAssigning(true);
     try {
       await api.post(`/admin/users/${id}/theme`, { themeId });
-      showToast("Theme assigned ✓");
+      showToast(ut('theme_assigned'));
       setShowAssignTheme(false);
       load();
     } catch (err) {
-      showToast(err?.response?.data?.message ?? "Assign failed", "error");
+      showToast(err?.response?.data?.message ?? ut('assign_failed'), "error");
     }
     setAssigning(false);
   };
@@ -436,11 +451,11 @@ export default function UserShow() {
     setAssigningPlan(true);
     try {
       await api.post(`/admin/users/${id}/plan`, { planId, interval });
-      showToast("Plan assigned ✓");
+      showToast(ut('plan_assigned'));
       setShowAssignPlan(false);
       loadSubscription();
     } catch (err) {
-      showToast(err?.response?.data?.message ?? "Assign failed", "error");
+      showToast(err?.response?.data?.message ?? ut('assign_failed'), "error");
     }
     setAssigningPlan(false);
   };
@@ -470,9 +485,9 @@ export default function UserShow() {
     setActing(true);
     try {
       await api.patch(`/admin/users/${id}/verify`);
-      showToast(user.isVerified ? "Unverified" : "Verified ✓");
+      showToast(user.isVerified ? ut('now_unverified') : ut('now_verified'));
       load();
-    } catch { showToast("Action failed", "error"); }
+    } catch { showToast(ut('action_failed'), "error"); }
     setActing(false);
   };
 
@@ -482,7 +497,7 @@ export default function UserShow() {
       await api.delete(`/admin/users/${id}`);
       navigate("/users");
     } catch (err) {
-      showToast(err?.response?.data?.message ?? "Delete failed", "error");
+      showToast(err?.response?.data?.message ?? ut('delete_failed'), "error");
       setDeleting(false);
     }
   };
@@ -491,9 +506,9 @@ export default function UserShow() {
     setActing(true);
     try {
       await api.patch(`/admin/users/${id}/role`, { role });
-      showToast(`Role changed to ${role}`);
+      showToast(ut('role_changed', { role }));
       load();
-    } catch { showToast("Action failed", "error"); }
+    } catch { showToast(ut('action_failed'), "error"); }
     setActing(false);
   };
 
@@ -516,7 +531,7 @@ export default function UserShow() {
         {/* ── Back ── */}
         <button onClick={() => navigate(-1)} className="ush-back"
           style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 13, fontWeight: 600, transition: "all .15s" }}>
-          <ArrowLeftIcon /> Back to users
+          <ArrowLeftIcon /> {ut('back')}
         </button>
 
         {loading ? (
@@ -530,7 +545,7 @@ export default function UserShow() {
         ) : notFound ? (
           <div style={{ ...card, padding: "60px 0", textAlign: "center", color: "#94a3b8" }}>
             <div style={{ fontSize: 32, marginBottom: 8 }}>👤</div>
-            User not found
+            {ut('not_found')}
           </div>
         ) : user && (
           <>
@@ -552,14 +567,14 @@ export default function UserShow() {
 
             {/* ── Actions bar ── */}
             <div style={{ ...card, padding: "14px 24px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", marginRight: 4 }}>Actions</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", marginInlineEnd: 4 }}>{ut('actions')}</span>
               <button
                 onClick={() => setShowAssignTheme(true)}
                 style={{ padding: "9px 16px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6, transition: "all .15s" }}
                 onMouseEnter={e => { e.currentTarget.style.background = "#f5f3ff"; e.currentTarget.style.color = "#7c3aed"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}
               >
-                <PaletteIcon /> Assign Theme
+                <PaletteIcon /> {ut('assign_theme')}
               </button>
               <button
                 onClick={() => setShowAssignPlan(true)}
@@ -567,7 +582,7 @@ export default function UserShow() {
                 onMouseEnter={e => { e.currentTarget.style.background = "#eef2ff"; e.currentTarget.style.color = "#4f46e5"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}
               >
-                <LayersIcon /> Assign Plan
+                <LayersIcon /> {ut('assign_plan')}
               </button>
               <button
                 disabled={acting}
@@ -576,35 +591,35 @@ export default function UserShow() {
                 onMouseEnter={e => { e.currentTarget.style.background = user.isVerified ? "#fee2e2" : "#dcfce7"; e.currentTarget.style.color = user.isVerified ? "#dc2626" : "#16a34a"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}
               >
-                {user.isVerified ? <XIcon /> : <CheckIcon />} {user.isVerified ? "Unverify" : "Verify"}
+                {user.isVerified ? <XIcon /> : <CheckIcon />} {user.isVerified ? ut('unverify') : ut('verify')}
               </button>
               <select
                 disabled={acting}
                 value={user.role}
                 onChange={e => changeRole(e.target.value)}
-                title="Change role"
+                title={ut('change_role')}
                 style={{ padding: "9px 12px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", cursor: acting ? "not-allowed" : "pointer", fontSize: 12, fontWeight: 700 }}
               >
-                <option value="NORMAL_USER">User</option>
-                <option value="SUPPORT">Support</option>
-                <option value="ADMIN">Admin</option>
+                <option value="NORMAL_USER">{ut('r_user')}</option>
+                <option value="SUPPORT">{ut('r_support')}</option>
+                <option value="ADMIN">{ut('r_admin')}</option>
               </select>
               {user.role === "NORMAL_USER" && (
                 <button
                   onClick={() => setShowMessage(true)}
                   style={{ padding: "9px 16px", border: "1px solid #bfdbfe", borderRadius: 8, background: "#fff", color: "#2563eb", cursor: "pointer", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}
                 >
-                  <MailIcon /> إرسال رسالة
+                  <MailIcon /> {ut('send_msg')}
                 </button>
               )}
               {user.role !== "ADMIN" && (
                 <button
                   onClick={() => setShowDelete(true)}
-                  style={{ marginLeft: "auto", padding: "9px 16px", border: "1px solid #fecaca", borderRadius: 8, background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6, transition: "all .15s" }}
+                  style={{ marginInlineStart: "auto", padding: "9px 16px", border: "1px solid #fecaca", borderRadius: 8, background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6, transition: "all .15s" }}
                   onMouseEnter={e => { e.currentTarget.style.background = "#fee2e2"; }}
                   onMouseLeave={e => { e.currentTarget.style.background = "#fff"; }}
                 >
-                  <XIcon /> Delete account
+                  <XIcon /> {ut('delete_title')}
                 </button>
               )}
             </div>
@@ -616,13 +631,13 @@ export default function UserShow() {
                   <WalletIcon size={20} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>Wallet Balance</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>{ut('wallet_balance')}</div>
                   {walletLoading ? (
                     <div style={{ width: 90, height: 22, borderRadius: 6, background: "#e2e8f0", marginTop: 4 }} />
                   ) : walletAvailable ? (
                     <div style={{ fontSize: 22, fontWeight: 800, color: "#16a34a" }}>{fmtNum(wallet?.balance)} {wallet?.currency ?? "DZD"}</div>
                   ) : (
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#cbd5e1" }} title="Failed to load wallet balance">Not available</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#cbd5e1" }} title={ut('wallet_load_failed')}>{ut('na')}</div>
                   )}
                 </div>
               </div>
@@ -632,7 +647,7 @@ export default function UserShow() {
                 onMouseEnter={e => e.currentTarget.style.background = "#15803d"}
                 onMouseLeave={e => e.currentTarget.style.background = "#16a34a"}
               >
-                <PlusIcon size={14} /> Recharge Wallet
+                <PlusIcon size={14} /> {ut('recharge_wallet')}
               </button>
             </div>
 
@@ -643,7 +658,7 @@ export default function UserShow() {
                   <LayersIcon size={20} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>Current Plan</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>{ut('current_plan')}</div>
                   {subLoading ? (
                     <div style={{ width: 110, height: 22, borderRadius: 6, background: "#e2e8f0", marginTop: 4 }} />
                   ) : subAvailable && subscription ? (
@@ -652,7 +667,7 @@ export default function UserShow() {
                       <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>· {subscription.interval}ly · expires {fmtDate(subscription.endDate)}</span>
                     </div>
                   ) : (
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#cbd5e1" }} title="Failed to load subscription">Not available</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#cbd5e1" }} title={ut('sub_load_failed')}>{ut('na')}</div>
                   )}
                 </div>
               </div>
@@ -662,16 +677,16 @@ export default function UserShow() {
                 onMouseEnter={e => e.currentTarget.style.background = "#4338ca"}
                 onMouseLeave={e => e.currentTarget.style.background = "#4f46e5"}
               >
-                <LayersIcon size={14} /> {subscription ? "Change Plan" : "Assign Plan"}
+                <LayersIcon size={14} /> {subscription ? ut('change_plan') : ut('assign_plan')}
               </button>
             </div>
 
             {/* ── Info grid ── */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-              <InfoBox icon={<PhoneIcon />} label="Phone" value={user.phone ?? "—"} />
-              <InfoBox icon={<CalendarIcon />} label="Joined" value={fmtDate(user.createdAt)} />
-              <InfoBox icon={<StoreIcon />} label="Stores" value={user.stores?.length ?? 0} />
-              <InfoBox icon={<UserIcon />} label="User ID" value={<span style={{ fontFamily: "monospace", fontSize: 12 }}>{user.id}</span>} />
+              <InfoBox icon={<PhoneIcon />} label={ut('phone')} value={user.phone ?? "—"} />
+              <InfoBox icon={<CalendarIcon />} label={ut('joined')} value={fmtDate(user.createdAt)} />
+              <InfoBox icon={<StoreIcon />} label={ut('stores')} value={user.stores?.length ?? 0} />
+              <InfoBox icon={<UserIcon />} label={ut('user_id')} value={<span style={{ fontFamily: "monospace", fontSize: 12 }}>{user.id}</span>} />
             </div>
 
             {/* ── Left: stats + wallet · Right: stores ── */}
@@ -680,7 +695,7 @@ export default function UserShow() {
                 {/* ── Store statistics (aggregated across all stores) ── */}
                 {user.stores?.length > 0 && (
                   <div style={{ ...card, padding: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Store Statistics</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>{ut('store_stats')}</div>
                     {statsLoading ? (
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                         {Array(3).fill(0).map((_, i) => <div key={i} style={{ height: 58, borderRadius: 10, background: "#f1f5f9" }} />)}
@@ -688,9 +703,9 @@ export default function UserShow() {
                     ) : (
                       <>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
-                          <StatBox label="Products" value={fmtNum(aggStats.totalProducts)} color="#2563eb" />
-                          <StatBox label="Orders" value={fmtNum(aggStats.totalOrders)} color="#d97706" />
-                          <StatBox label="Revenue" value={`${fmtNum(aggStats.totalRevenue)} DZD`} color="#16a34a" />
+                          <StatBox label={ut('products')} value={fmtNum(aggStats.totalProducts)} color="#2563eb" />
+                          <StatBox label={ut('orders')} value={fmtNum(aggStats.totalOrders)} color="#d97706" />
+                          <StatBox label={ut('revenue')} value={`${fmtNum(aggStats.totalRevenue)} DZD`} color="#16a34a" />
                         </div>
                         {Object.entries(aggStats.byStatus).some(([, v]) => v > 0) && (
                           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
@@ -708,7 +723,7 @@ export default function UserShow() {
 
                 {/* ── Wallet transactions ── */}
                 <div style={{ ...card, padding: 20 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Wallet Transactions</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>{ut('transactions')}</div>
                   {txLoading ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {Array(3).fill(0).map((_, i) => <div key={i} style={{ height: 40, borderRadius: 8, background: "#f1f5f9" }} />)}
@@ -716,16 +731,16 @@ export default function UserShow() {
                   ) : !txAvailable ? (
                     <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 13 }}>
                       <div style={{ fontSize: 24, marginBottom: 6 }}>💳</div>
-                      Failed to load wallet transactions.
+                      {ut('tx_failed')}
                     </div>
                   ) : transactions.length === 0 ? (
-                    <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 13 }}>No transactions yet</div>
+                    <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 13 }}>{ut('no_tx')}</div>
                   ) : (
                     <div className="ush-scroll" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 320, overflowY: "auto", paddingRight: 4 }}>
                       {transactions.map((t, i) => (
                         <div key={t.id ?? i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", background: "#f8fafc", borderRadius: 8, fontSize: 13 }}>
                           <div>
-                            <div style={{ fontWeight: 600, color: "#0f172a" }}>{t.type ?? t.description ?? "Transaction"}</div>
+                            <div style={{ fontWeight: 600, color: "#0f172a" }}>{t.type ? i18t(`ledger.t_${t.type}`, { defaultValue: t.type }) : (t.description ?? ut('transaction'))}</div>
                             <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(t.createdAt)}</div>
                           </div>
                           <span style={{ fontWeight: 700, color: Number(t.amount ?? 0) < 0 ? "#dc2626" : "#16a34a" }}>
@@ -741,7 +756,7 @@ export default function UserShow() {
               {/* ── Stores ── */}
               <div style={{ ...card, padding: 20 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Stores</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{ut('stores')}</div>
                   <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", background: "#f1f5f9", padding: "2px 8px", borderRadius: 20 }}>{user.stores?.length ?? 0}</span>
                 </div>
                 {user.stores?.length > 0 ? (
@@ -750,12 +765,12 @@ export default function UserShow() {
                       const stats = storeStats[s.id];
                       return (
                         <div key={s.id ?? i} style={{ padding: "10px 12px", background: "#f8fafc", borderRadius: 8, fontSize: 13 }}>
-                          <div style={{ fontWeight: 600, color: "#0f172a" }}>{s.name ?? s.title ?? `Store #${s.id ?? i + 1}`}</div>
+                          <div style={{ fontWeight: 600, color: "#0f172a" }}>{s.name ?? s.title ?? ut('store_n', { n: s.id ?? i + 1 })}</div>
                           {s.id && <div style={{ fontSize: 10, color: "#94a3b8", fontFamily: "monospace", marginTop: 2 }}>{s.id}</div>}
                           {stats && (
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 6, fontSize: 11, color: "#64748b" }}>
-                              <span>{fmtNum(stats.totalProducts)} products</span>
-                              <span>{fmtNum(stats.totalOrders)} orders</span>
+                              <span>{ut('n_products', { n: fmtNum(stats.totalProducts) })}</span>
+                              <span>{ut('n_orders', { n: fmtNum(stats.totalOrders) })}</span>
                               <span>{fmtNum(stats.totalRevenue)} DZD</span>
                             </div>
                           )}
@@ -764,7 +779,7 @@ export default function UserShow() {
                     })}
                   </div>
                 ) : (
-                  <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 13 }}>No stores yet</div>
+                  <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 13 }}>{ut('no_stores')}</div>
                 )}
               </div>
             </div>
