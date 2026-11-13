@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Plus, Pencil, Trash2, ToggleLeft, ToggleRight,
   CheckCircle2, XCircle, X, Loader2,
-  Store, Package, FileText, Bell, TrendingUp, Globe, Users, Download, Truck, Images, ShoppingCart, Wallet,
+  Store, Package, FileText, Bell, TrendingUp, Globe, Users, Download, Truck, Images, ShoppingCart,
 } from 'lucide-react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
@@ -150,7 +150,6 @@ const PlanCard = ({ plan, onEdit, onDelete, onToggle }) => {
         <FeaturePill icon={Images}     label={t('plan.f_images')} value={f.imagePagesPerMonth ?? 0} />
         <FeaturePill icon={ShoppingCart} label={t('plan.f_orders')} value={f.orderNumber ?? -1} />
         <FeaturePill icon={TrendingUp} label={t('plan.f_fee')} value={Number(f.commission ?? 0)} />
-        <FeaturePill icon={Wallet}     label={t('plan.f_debt')} value={Number(f.maxDebt ?? 0)} />
         {f.isNtfy && (
           <div className="col-span-2 flex items-center gap-1.5 bg-blue-50 rounded-xl px-2.5 py-1.5">
             <Bell size={12} className="text-blue-500" />
@@ -321,15 +320,12 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
               <Field label={t('plan.l_images')}>
                 <NumberInput value={form.features.imagePagesPerMonth} onChange={v => setFeature('imagePagesPerMonth', v)} min={-1} />
               </Field>
-              {/* حصة الطلبات: تُحسب عند الدخول؛ فوقها سعر كل طلب يُضاف للدين؛ فوق حد الدين تُخفى بيانات الزبون حتى يدفع التاجر */}
+              {/* حصة الطلبات: تُحسب عند الدخول؛ فوقها يُخفى الطلب فوراً حتى يكشفه التاجر بسعر الطلب الزائد (لا دين) */}
               <Field label={t('plan.l_orders')}>
                 <NumberInput value={form.features.orderNumber} onChange={v => setFeature('orderNumber', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_fee')}>
                 <NumberInput value={form.features.commission} onChange={v => setFeature('commission', v)} step={0.5} />
-              </Field>
-              <Field label={t('plan.l_debt')}>
-                <NumberInput value={form.features.maxDebt} onChange={v => setFeature('maxDebt', v)} min={-1} />
               </Field>
               <Field label={t('plan.l_fb')}>
                 <NumberInput value={form.features.pixelFacebookNumber} onChange={v => setFeature('pixelFacebookNumber', v)} min={-1} />
