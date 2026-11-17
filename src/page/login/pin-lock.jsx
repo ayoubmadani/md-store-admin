@@ -24,12 +24,12 @@ export default function PinLock() {
 
   useEffect(() => { loadChallenge(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!challenge || pin.length !== 6) return;
+  // يُرسَل تلقائياً عند كتابة 6 أرقام (بلا زر)
+  const submit = async (code) => {
+    if (!challenge || code.length !== 6 || loading) return;
     setLoading(true);
     try {
-      await unlock(challenge.challenge_token, pin);
+      await unlock(challenge.challenge_token, code);
     } catch (err) {
       setError(err.message);
       loadChallenge(); // رمز جديد بعد كل محاولة خاطئة
@@ -37,6 +37,8 @@ export default function PinLock() {
       setLoading(false);
     }
   };
+
+  const handleSubmit = (e) => { e.preventDefault(); submit(pin); };
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-gray-50 p-4">
@@ -63,18 +65,13 @@ export default function PinLock() {
           autoFocus
           maxLength={6}
           value={pin}
-          onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setError(''); }}
+          onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setPin(v); setError(''); if (v.length === 6) submit(v); }}
+          readOnly={loading}
           dir="ltr"
           className="w-full text-center text-2xl tracking-[0.5em] font-black border border-gray-300 rounded-xl py-3 focus:outline-none focus:border-blue-500"
         />
 
-        <button
-          type="submit"
-          disabled={loading || !challenge || pin.length !== 6}
-          className="w-full bg-blue-600 text-white font-bold rounded-xl py-3 disabled:opacity-50"
-        >
-          {loading ? '…' : t('auth.enter')}
-        </button>
+        {loading && <p className="text-sm font-bold text-gray-400">…</p>}
 
         {error && <p className="text-sm font-bold text-red-500 text-center">{error}</p>}
 
