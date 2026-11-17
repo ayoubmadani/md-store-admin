@@ -922,6 +922,9 @@
     "store_n": "متجر #{{n}}",
     "n_products": "{{n}} منتج",
     "n_orders": "{{n}} طلب",
+    "domain_active": "مفعّل",
+    "domain_inactive": "غير مفعّل",
+    "custom_domain": "خاص",
     "no_stores": "لا متاجر بعد"
   }
 }

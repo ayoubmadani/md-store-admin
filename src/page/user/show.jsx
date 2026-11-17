@@ -767,6 +767,19 @@ export default function UserShow() {
                         <div key={s.id ?? i} style={{ padding: "10px 12px", background: "#f8fafc", borderRadius: 8, fontSize: 13 }}>
                           <div style={{ fontWeight: 600, color: "#0f172a" }}>{s.name ?? s.title ?? ut('store_n', { n: s.id ?? i + 1 })}</div>
                           {s.id && <div style={{ fontSize: 10, color: "#94a3b8", fontFamily: "monospace", marginTop: 2 }}>{s.id}</div>}
+                          {s.domains?.length > 0 && (
+                            <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
+                              {[...s.domains].sort((a, b) => Number(b.isSub) - Number(a.isSub)).map(d => (
+                                <a key={d.id} href={`https://${d.domain}`} target="_blank" rel="noreferrer" dir="ltr"
+                                  title={d.isActive ? ut('domain_active') : ut('domain_inactive')}
+                                  style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: d.isActive ? "#1d4ed8" : "#94a3b8", textDecoration: "none", alignSelf: "flex-end" }}>
+                                  {!d.isSub && <span style={{ fontSize: 10, fontWeight: 700, color: "#7c3aed", background: "#f5f3ff", padding: "1px 6px", borderRadius: 10 }}>{ut('custom_domain')}</span>}
+                                  {d.domain}
+                                  <span style={{ width: 7, height: 7, borderRadius: "50%", background: d.isActive ? "#16a34a" : "#cbd5e1", flexShrink: 0 }} />
+                                </a>
+                              ))}
+                            </div>
+                          )}
                           {stats && (
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 6, fontSize: 11, color: "#64748b" }}>
                               <span>{ut('n_products', { n: fmtNum(stats.totalProducts) })}</span>

@@ -922,6 +922,9 @@
     "store_n": "Boutique #{{n}}",
     "n_products": "{{n}} produits",
     "n_orders": "{{n}} commandes",
+    "domain_active": "Actif",
+    "domain_inactive": "Inactif",
+    "custom_domain": "Perso",
     "no_stores": "Aucune boutique"
   }
 }

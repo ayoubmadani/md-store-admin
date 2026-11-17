@@ -922,6 +922,9 @@
     "store_n": "Store #{{n}}",
     "n_products": "{{n}} products",
     "n_orders": "{{n}} orders",
+    "domain_active": "Active",
+    "domain_inactive": "Inactive",
+    "custom_domain": "Custom",
     "no_stores": "No stores yet"
   }
 }
