@@ -839,7 +839,15 @@
     "empty_hint": "Try adjusting your search or filters",
     "manage_access": "Manage plan access",
     "create_title": "Create New Theme",
-    "edit_title": "Edit — {{name}}"
+    "edit_title": "Edit — {{name}}",
+    "notes_button": "Merchant tips",
+    "notes_title": "{{name}} tips for merchants",
+    "notes_hint": "Shown to merchants in the active-theme panel: how this theme looks its best.",
+    "notes_add": "Add a tip",
+    "notes_save": "Save tips",
+    "notes_saved": "Tips saved",
+    "notes_save_failed": "Couldn't save the tips",
+    "notes_load_failed": "Couldn't load the tips"
   },
   "userShow": {
     "verified": "Verified",

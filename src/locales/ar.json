@@ -839,7 +839,15 @@
     "empty_hint": "غيّر البحث أو الفلاتر",
     "manage_access": "إدارة الخطط المشمولة",
     "create_title": "إنشاء ثيم جديد",
-    "edit_title": "تعديل — {{name}}"
+    "edit_title": "تعديل — {{name}}",
+    "notes_button": "ملاحظات للتاجر",
+    "notes_title": "ملاحظات {{name}} للتاجر",
+    "notes_hint": "تظهر للتاجر في إطار الثيم المفعّل بلوحة التحكم: كيف يظهر هذا الثيم بأفضل شكل.",
+    "notes_add": "إضافة ملاحظة",
+    "notes_save": "حفظ الملاحظات",
+    "notes_saved": "تم حفظ الملاحظات",
+    "notes_save_failed": "تعذّر حفظ الملاحظات",
+    "notes_load_failed": "تعذّر تحميل الملاحظات"
   },
   "userShow": {
     "verified": "موثّق",

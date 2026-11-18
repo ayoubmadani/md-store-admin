@@ -839,7 +839,15 @@
     "empty_hint": "Modifiez la recherche ou les filtres",
     "manage_access": "Gérer l'accès par offre",
     "create_title": "Créer un thème",
-    "edit_title": "Modifier — {{name}}"
+    "edit_title": "Modifier — {{name}}",
+    "notes_button": "Conseils marchand",
+    "notes_title": "Conseils {{name}} pour le marchand",
+    "notes_hint": "Affichés au marchand dans le cadre du thème actif : comment ce thème rend au mieux.",
+    "notes_add": "Ajouter un conseil",
+    "notes_save": "Enregistrer",
+    "notes_saved": "Conseils enregistrés",
+    "notes_save_failed": "Échec de l'enregistrement",
+    "notes_load_failed": "Échec du chargement"
   },
   "userShow": {
     "verified": "Vérifié",

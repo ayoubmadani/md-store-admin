@@ -25,6 +25,7 @@ const ListIcon = () => <Icon d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.0
 const SlidersIcon = () => <Icon d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />;
 const CrownIcon = () => <Icon d="M2 20h20M5 20V9l7-5 7 5v11M9 20v-5h6v5" />;
 const CheckIcon = () => <Icon d="M20 6 9 17l-5-5" />;
+const NoteIcon = () => <Icon d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />;
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
 function Toast({ msg, type, onClose }) {
@@ -333,7 +334,64 @@ function ThemePlanModal({ theme, plans, onClose, onToast }) {
 }
 
 // ─── ThemeCard ────────────────────────────────────────────────────────────────
-function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
+// ─── ملاحظات الثيم للتاجر (تظهر في إطار الثيم المفعّل بلوحة التحكم) ───
+function ThemeNotesModal({ theme, onClose, onToast }) {
+    const { t: i18t } = useTranslation();
+    const th = (k, o) => i18t(`themeAdmin.${k}`, o);
+    const [notes, setNotes] = useState(null);
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        api.get(`/admin/themes/${theme.id}/notes`)
+            .then(res => setNotes((res.data ?? []).map(n => ({ text_ar: n.text_ar, text_fr: n.text_fr, text_en: n.text_en }))))
+            .catch(() => { setNotes([]); onToast(th('notes_load_failed'), "error"); });
+    }, [theme.id]);
+
+    const set = (i, k, v) => setNotes(ns => ns.map((n, j) => (j === i ? { ...n, [k]: v } : n)));
+    const move = (i, d) => setNotes(ns => { const a = [...ns]; const j = i + d; if (j < 0 || j >= a.length) return a; [a[i], a[j]] = [a[j], a[i]]; return a; });
+    const save = async () => {
+        setSaving(true);
+        try {
+            await api.put(`/admin/themes/${theme.id}/notes`, { notes: notes.map((n, i) => ({ ...n, sortOrder: i })) });
+            onToast(th('notes_saved'), "success");
+            onClose();
+        } catch { onToast(th('notes_save_failed'), "error"); }
+        finally { setSaving(false); }
+    };
+
+    const inp = { width: "100%", padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 13, fontFamily: "inherit", resize: "vertical" };
+    return (
+        <Modal title={th('notes_title', { name: theme.name_en || theme.slug })} onClose={onClose} wide>
+            <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 12px" }}>{th('notes_hint')}</p>
+            {notes === null ? <p style={{ fontSize: 13, color: "#94a3b8" }}>…</p> : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {notes.map((n, i) => (
+                        <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+                            <textarea rows={2} dir="rtl" placeholder="العربية" value={n.text_ar} onChange={e => set(i, "text_ar", e.target.value)} style={inp} />
+                            <textarea rows={2} dir="ltr" placeholder="Français" value={n.text_fr} onChange={e => set(i, "text_fr", e.target.value)} style={inp} />
+                            <textarea rows={2} dir="ltr" placeholder="English" value={n.text_en} onChange={e => set(i, "text_en", e.target.value)} style={inp} />
+                            <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} style={{ padding: "4px 10px", border: "1px solid #e2e8f0", borderRadius: 6, background: "#fff", cursor: "pointer" }}>↑</button>
+                                <button type="button" onClick={() => move(i, 1)} disabled={i === notes.length - 1} style={{ padding: "4px 10px", border: "1px solid #e2e8f0", borderRadius: 6, background: "#fff", cursor: "pointer" }}>↓</button>
+                                <button type="button" onClick={() => setNotes(ns => ns.filter((_, j) => j !== i))} style={{ padding: "4px 10px", border: "1px solid #fecaca", borderRadius: 6, background: "#fef2f2", color: "#dc2626", cursor: "pointer" }}><TrashIcon /></button>
+                            </div>
+                        </div>
+                    ))}
+                    <button type="button" onClick={() => setNotes(ns => [...ns, { text_ar: "", text_fr: "", text_en: "" }])}
+                        style={{ padding: "9px 0", border: "1px dashed #93c5fd", borderRadius: 8, background: "#eff6ff", color: "#2563eb", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+                        + {th('notes_add')}
+                    </button>
+                    <button type="button" onClick={save} disabled={saving}
+                        style={{ padding: "10px 0", border: "none", borderRadius: 8, background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 14, cursor: "pointer", opacity: saving ? .6 : 1 }}>
+                        {saving ? "…" : th('notes_save')}
+                    </button>
+                </div>
+            )}
+        </Modal>
+    );
+}
+
+function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans, onNotes }) {
     const { t: i18t } = useTranslation();
     const th = (k, o) => i18t(`themeAdmin.${k}`, o);
 
@@ -437,6 +495,13 @@ function ThemeCard({ theme, onEdit, onDelete, toggleActive, onManagePlans }) {
                 >
                     <CrownIcon size={16} /> {th('manage_plans')}
                 </button>
+
+                {/* ملاحظات للتاجر */}
+                <button onClick={() => onNotes(theme)}
+                    style={{ width: "100%", marginTop: 8, padding: "7px 0", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
+                        background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 8, color: "#2563eb", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                    <NoteIcon /> {th('notes_button')}
+                </button>
             </div>
         </div>
     );
@@ -535,6 +600,7 @@ export default function ThemePage() {
     };
 
     const openPlanModal  = (theme) => { setPlanTarget(theme); setModal("plans"); };
+    const openNotesModal = (theme) => { setPlanTarget(theme); setModal("notes"); };
 
     const btnPrimary = {
         padding: "9px 18px", background: "#2563eb", border: "none", borderRadius: 8,
@@ -615,6 +681,7 @@ export default function ThemePage() {
                                 onDelete={handleDelete}
                                 toggleActive={handleToggle}
                                 onManagePlans={openPlanModal}
+                                onNotes={openNotesModal}
                             />
                         ))}
                     </div>
@@ -639,6 +706,10 @@ export default function ThemePage() {
                                     {tName && <span style={{ padding: "3px 10px", background: "#eff6ff", color: "#2563eb", borderRadius: 20, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{tName}</span>}
                                     <div style={{ fontSize: 14, fontWeight: 800, color: "#2563eb", minWidth: 56, textAlign: "end" }}>${Number(t.price).toFixed(2)}</div>
                                     <div style={{ display: "flex", gap: 6 }}>
+                                        <button onClick={() => openNotesModal(t)} title={th('notes_button')}
+                                            style={{ padding: "7px 10px", border: "1px solid #bfdbfe", borderRadius: 7, background: "#eff6ff", color: "#2563eb", cursor: "pointer" }}>
+                                            <NoteIcon />
+                                        </button>
                                         <button onClick={() => openPlanModal(t)}
                                             style={{ padding: "7px 10px", border: "1px solid #e9d5ff", borderRadius: 7, background: "#faf5ff", color: "#7c3aed", cursor: "pointer" }}
                                             title={th('manage_access')}
@@ -700,6 +771,9 @@ export default function ThemePage() {
                 <Modal title={th('edit_title', { name: editing.name_en || editing.slug })} onClose={() => { setModal(null); setEditing(null); }} wide>
                     <ThemeForm initial={editing} niches={niches} onSubmit={handleUpdate} loading={saving} />
                 </Modal>
+            )}
+            {modal === "notes" && planTarget && (
+                <ThemeNotesModal theme={planTarget} onClose={() => { setModal(null); setPlanTarget(null); }} onToast={showToast} />
             )}
             {modal === "plans" && planTarget && (
                 <ThemePlanModal
