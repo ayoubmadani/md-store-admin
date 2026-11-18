@@ -39,6 +39,9 @@ export default function PinLock() {
   };
 
   const handleSubmit = (e) => { e.preventDefault(); submit(pin); };
+  // كتابة الرمز (لوحة المفاتيح أو أزرار الأرقام): 6 أرقام ← يُرسَل تلقائياً
+  const typePin = (v) => { const d = v.replace(/\D/g, '').slice(0, 6); setPin(d); setError(''); if (d.length === 6) submit(d); };
+  const press = (k) => { if (loading) return; if (k === 'del') { setPin((p) => p.slice(0, -1)); setError(''); } else if (pin.length < 6) typePin(pin + k); };
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-gray-50 p-4">
@@ -65,11 +68,22 @@ export default function PinLock() {
           autoFocus
           maxLength={6}
           value={pin}
-          onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setPin(v); setError(''); if (v.length === 6) submit(v); }}
+          onChange={(e) => typePin(e.target.value)}
           readOnly={loading}
           dir="ltr"
           className="w-full text-center text-2xl tracking-[0.5em] font-black border border-gray-300 rounded-xl py-3 focus:outline-none focus:border-blue-500"
         />
+
+        {/* أزرار الأرقام تحت الحقل */}
+        <div dir="ltr" className="grid grid-cols-3 gap-2 w-full">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k, i) => k === '' ? <span key={i} /> : (
+            <button key={i} type="button" onClick={() => press(k)} disabled={loading || !challenge}
+              aria-label={k === 'del' ? 'delete' : k}
+              className="h-12 rounded-xl border border-gray-200 bg-gray-50 text-xl font-black text-gray-800 active:bg-blue-50 active:border-blue-400 disabled:opacity-50">
+              {k === 'del' ? '⌫' : k}
+            </button>
+          ))}
+        </div>
 
         {loading && <p className="text-sm font-bold text-gray-400">…</p>}
 
