@@ -578,7 +578,7 @@
     "h_by": "Effectué par"
   },
   "adminFiles": {
-    "uploaded": "{{n}} image(s) envoyée(s)",
+    "uploaded": "{{n}} fichier(s) importé(s)",
     "new_folder_prompt": "Nom du nouveau dossier",
     "rename_prompt": "Nouveau nom",
     "delete_folder_q": "Supprimer le dossier « {{name}} » ? (il doit être vide)",
@@ -589,7 +589,7 @@
     "move_n": "Déplacer ({{n}})",
     "new_folder": "Nouveau dossier",
     "uploading": "Envoi…",
-    "upload": "Envoyer des images",
+    "upload": "Importer images et vidéos",
     "root": "Racine",
     "empty": "Dossier vide — créez un dossier ou glissez des images ici",
     "rename": "Renommer",
@@ -603,7 +603,8 @@
     "move_images_to": "Déplacer {{n}} image(s) vers…",
     "no_subfolders": "Aucun sous-dossier ici",
     "cancel": "Annuler",
-    "move_here": "Déplacer ici"
+    "move_here": "Déplacer ici",
+    "too_big": "Fichiers trop lourds (image 5 Mo, vidéo 100 Mo) : {{names}}"
   },
   "locations": {
     "code_iso2": "Code (ISO-2)",

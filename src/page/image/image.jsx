@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { Folder, FolderPlus, Upload, Copy, Trash2, Pencil, ChevronLeft, Home, Loader2, MoveRight, X, Check, Image as ImageIcon } from "lucide-react";
 
+const MB = 1024 * 1024;
+const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+const isVideo = (url = "") => /\.(mp4|webm|mov)(\?|$)/i.test(url);
+
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });
 
 // مدير ملفات الأدمن (منفصل عن ملفات المتاجر): مجلدات داخل مجلدات، رفع صور إلى المجلد الحالي، نقل، نسخ الرابط.
@@ -40,8 +44,12 @@ export default function ImageAdminPage() {
 
   useEffect(() => { load(folderId); }, [folderId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // صور حتى 5MB، فيديو MP4/WebM/MOV حتى 100MB (نفس قواعد الخادم)
   const upload = async (list) => {
-    const files = [...(list || [])].filter((f) => f.type.startsWith("image/"));
+    const all = [...(list || [])];
+    const tooBig = all.filter((f) => (f.type.startsWith("video/") ? f.size > 100 * MB : f.size > 5 * MB));
+    if (tooBig.length) say(it('too_big', { names: tooBig.map((f) => f.name).join('، ') }), "error");
+    const files = all.filter((f) => (f.type.startsWith("image/") || VIDEO_TYPES.includes(f.type)) && !tooBig.includes(f));
     if (!files.length) return;
     const form = new FormData();
     files.forEach((f) => form.append("files", f));
@@ -90,7 +98,7 @@ export default function ImageAdminPage() {
           <button onClick={() => fileRef.current?.click()} disabled={uploading} style={btn(uploading ? "#94a3b8" : "#2563eb")}>
             {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />} {uploading ? it('uploading') : it('upload')}
           </button>
-          <input ref={fileRef} type="file" multiple hidden accept="image/*" onChange={(e) => upload(e.target.files)} />
+          <input ref={fileRef} type="file" multiple hidden accept="image/*,video/mp4,video/webm,video/quicktime" onChange={(e) => upload(e.target.files)} />
         </div>
       </div>
 
@@ -142,7 +150,9 @@ export default function ImageAdminPage() {
                         </span>
                       </div>
                       <a href={img.url} target="_blank" rel="noreferrer" style={{ display: "block", height: 140, background: "#f8fafc" }}>
-                        <img src={img.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                        {isVideo(img.url)
+                          ? <video src={img.url} preload="metadata" muted playsInline controls style={{ width: "100%", height: "100%", objectFit: "contain", background: "#0f172a" }} />
+                          : <img src={img.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
                       </a>
                       <div style={{ padding: "7px 10px", fontSize: 11, color: "#64748b", display: "flex", justifyContent: "space-between", gap: 6 }}>
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} dir="ltr">{img.name || img.key?.split("/").pop()}</span>

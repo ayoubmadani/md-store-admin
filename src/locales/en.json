@@ -578,7 +578,7 @@
     "h_by": "Done by"
   },
   "adminFiles": {
-    "uploaded": "{{n}} image(s) uploaded",
+    "uploaded": "{{n}} file(s) uploaded",
     "new_folder_prompt": "New folder name",
     "rename_prompt": "New name",
     "delete_folder_q": "Delete the folder «{{name}}»? (it must be empty)",
@@ -589,7 +589,7 @@
     "move_n": "Move ({{n}})",
     "new_folder": "New folder",
     "uploading": "Uploading…",
-    "upload": "Upload images",
+    "upload": "Upload images & videos",
     "root": "Root",
     "empty": "The folder is empty — create a folder or drop images here",
     "rename": "Rename",
@@ -603,7 +603,8 @@
     "move_images_to": "Move {{n}} image(s) to…",
     "no_subfolders": "No subfolders here",
     "cancel": "Cancel",
-    "move_here": "Move here"
+    "move_here": "Move here",
+    "too_big": "Files over the limit (image 5MB, video 100MB): {{names}}"
   },
   "locations": {
     "code_iso2": "Code (ISO-2)",
