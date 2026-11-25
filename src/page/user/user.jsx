@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { BanButton, BanBadge, useActiveBans } from "../../components/BanButton";
 import { useTranslation } from "react-i18next";
 
 const api = axios.create({
@@ -116,6 +117,7 @@ export default function Users() {
   const [loading, setLoading]   = useState(false);
   const [toast, setToast]       = useState(null);
   const [acting, setActing]     = useState(null); // id of row in progress
+  const [bans, reloadBans] = useActiveBans('user');
 
   const showToast = (msg, type = "success") => setToast({ msg, type });
 
@@ -234,7 +236,7 @@ export default function Users() {
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <Avatar name={u.username} />
                           <div>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a" }}>{u.username}</div>
+                            <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a" }}>{u.username}<BanBadge ban={bans[u.id]} /></div>
                             <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{u.email}</div>
                           </div>
                         </div>
@@ -260,6 +262,7 @@ export default function Users() {
                           >
                             <EyeIcon />
                           </button>
+                          <BanButton type="user" id={u.id} name={u.username} ban={bans[u.id]} onDone={reloadBans} />
                           <button
                             disabled={acting === u.id}
                             onClick={() => toggleVerify(u.id, u.isVerified)}
@@ -299,7 +302,7 @@ export default function Users() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <Avatar name={u.username} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{u.username}</div>
+                      <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{u.username}<BanBadge ban={bans[u.id]} /></div>
                       <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><bdi dir="ltr">{u.email}</bdi></div>
                     </div>
                     <bdi dir="ltr" style={{ fontSize: 11, color: "#94a3b8", whiteSpace: "nowrap" }}>{fmtDate(u.createdAt)}</bdi>
@@ -320,6 +323,7 @@ export default function Users() {
                     >
                       <EyeIcon />
                     </button>
+                    <BanButton type="user" id={u.id} name={u.username} ban={bans[u.id]} onDone={reloadBans} />
                     <button
                       disabled={acting === u.id}
                       onClick={() => toggleVerify(u.id, u.isVerified)}

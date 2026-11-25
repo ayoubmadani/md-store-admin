@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import { BanButton, BanBadge, useActiveBans } from "../../components/BanButton";
 import { useTranslation } from "react-i18next";
 
 const api = axios.create({
@@ -148,6 +149,7 @@ export default function Products() {
   const [loading, setLoading]     = useState(false);
   const [toast, setToast]         = useState(null);
   const [acting, setActing]       = useState(null);
+  const [bans, reloadBans] = useActiveBans('product');
   const [detail, setDetail]       = useState(null);
 
   const showToast = (msg, type = "success") => setToast({ msg, type });
@@ -272,7 +274,7 @@ export default function Products() {
                             <div style={{ width: 36, height: 36, borderRadius: 8, background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>📦</div>
                           )}
                           <div>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
+                            <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}<BanBadge ban={bans[p.id]} /></div>
                             <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{p.sku ?? "no-sku"}</div>
                           </div>
                         </div>
@@ -302,6 +304,7 @@ export default function Products() {
                             onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}>
                             <EyeIcon />
                           </button>
+                          <BanButton type="product" id={p.id} name={p.name} ban={bans[p.id]} onDone={reloadBans} />
                           <button
                             disabled={acting === p.id}
                             onClick={() => toggleStatus(p.id, p.isActive)}
@@ -347,7 +350,7 @@ export default function Products() {
                       ? <img src={p.productImage} alt="" onError={e => e.target.style.display = "none"} style={{ width: 48, height: 48, borderRadius: 10, objectFit: "cover", border: "1px solid #e2e8f0", flexShrink: 0 }} />
                       : <div style={{ width: 48, height: 48, borderRadius: 10, background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>📦</div>}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
+                      <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}<BanBadge ban={bans[p.id]} /></div>
                       <div style={{ fontSize: 12, color: "#64748b" }}>{p.store?.name ?? "—"}{p.category && <span style={{ color: "#7c3aed" }}> · {p.category.name}</span>}</div>
                     </div>
                     <div style={{ textAlign: "end", flexShrink: 0 }}>
@@ -360,6 +363,7 @@ export default function Products() {
                     <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: p.stock > 0 ? "#dcfce7" : "#fee2e2", color: p.stock > 0 ? "#16a34a" : "#dc2626" }}>{p.stock > 0 ? t("products.stock_n", { n: p.stock }) : t("products.out")}</span>
                     <span style={{ flex: 1 }} />
                     <button onClick={() => setDetail(p)} title={t("users.view")} style={{ padding: "6px 9px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b" }}><EyeIcon /></button>
+                    <BanButton type="product" id={p.id} name={p.name} ban={bans[p.id]} onDone={reloadBans} />
                     <button disabled={acting === p.id} onClick={() => toggleStatus(p.id, p.isActive)} title={p.isActive ? t("stores.deactivate") : t("stores.activate")} style={{ padding: "6px 9px", border: "1px solid", borderColor: p.isActive ? "#bbf7d0" : "#e2e8f0", borderRadius: 8, background: p.isActive ? "#f0fdf4" : "#fff", color: p.isActive ? "#16a34a" : "#64748b" }}><ToggleIcon /></button>
                     <button disabled={acting === p.id} onClick={() => softDelete(p.id, p.name)} title={t("products.soft_delete")} style={{ padding: "6px 9px", border: "1px solid #fcd34d", borderRadius: 8, background: "#fffbeb", color: "#d97706" }}><TrashIcon /></button>
                     <button disabled={acting === p.id} onClick={() => hardDelete(p.id, p.name)} title={t("products.hard_delete")} style={{ padding: "6px 9px", border: "1px solid #fca5a5", borderRadius: 8, background: "#fef2f2", color: "#dc2626" }}><Trash2Icon /></button>

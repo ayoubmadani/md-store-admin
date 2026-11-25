@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import { BanButton, BanBadge, useActiveBans } from "../../components/BanButton";
 import { useTranslation } from "react-i18next";
 
 const api = axios.create({
@@ -151,6 +152,7 @@ export default function Stores() {
   const [loading, setLoading]   = useState(false);
   const [toast, setToast]       = useState(null);
   const [acting, setActing]     = useState(null);
+  const [bans, reloadBans] = useActiveBans('store');
   const [statsFor, setStatsFor] = useState(null);
 
   const showToast = (msg, type = "success") => setToast({ msg, type });
@@ -259,7 +261,7 @@ export default function Stores() {
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <Avatar name={s.name} />
                           <div>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a" }}>{s.name}</div>
+                            <div style={{ fontWeight: 700, fontSize: 13, color: "#0f172a" }}>{s.name}<BanBadge ban={bans[s.id]} /></div>
                             <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}>{s.subdomain}</div>
                           </div>
                         </div>
@@ -289,6 +291,7 @@ export default function Stores() {
                             onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}>
                             <EyeIcon />
                           </button>
+                          <BanButton type="store" id={s.id} name={s.name} ban={bans[s.id]} onDone={reloadBans} />
                           <button
                             disabled={acting === s.id}
                             onClick={() => toggleStatus(s.id, s.isActive)}
@@ -323,7 +326,7 @@ export default function Stores() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <Avatar name={s.name} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{s.name}</div>
+                      <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{s.name}<BanBadge ban={bans[s.id]} /></div>
                       <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "monospace" }}><bdi dir="ltr">{s.subdomain}</bdi></div>
                     </div>
                     <ActiveBadge active={s.isActive} />
@@ -346,6 +349,7 @@ export default function Stores() {
                       onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}>
                       <EyeIcon />
                     </button>
+                    <BanButton type="store" id={s.id} name={s.name} ban={bans[s.id]} onDone={reloadBans} />
                     <button
                       disabled={acting === s.id}
                       onClick={() => toggleStatus(s.id, s.isActive)}
