@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Tableau de bord",
     "themes": "Thèmes",
+    "bad_words": "Mots interdits",
     "bans": "Bannissements",
     "custom_themes": "Thèmes personnalisés",
     "users": "Utilisateurs",

@@ -13,6 +13,7 @@ import Niche from './page/niche/niche'
 import Setting from './page/setting/setting'
 import CustomThemes from './page/custom-themes/custom-themes'
 import Bans from './page/bans/bans'
+import BadWords from './page/bad-words/bad-words'
 import User from './page/user/user'
 import UserShow from './page/user/show'
 import Stores from './page/stores/stores'
@@ -47,6 +48,7 @@ export default function App() {
                 <Route path='settings' element={<Setting />} />
                 <Route path='custom-themes' element={<CustomThemes />} />
                 <Route path='bans' element={<Bans />} />
+                <Route path='bad-words' element={<BadWords />} />
                 <Route path='users' element={<User />} />
                 <Route path='users/:id' element={<UserShow />} />
                 <Route path='Stores' element={<Stores />} />
