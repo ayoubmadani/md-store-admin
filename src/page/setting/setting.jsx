@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, PhoneCall, Save } from 'lucide-react';
 import McpKeys from './McpKeys';
 import CustomThemeSettings from './CustomThemeSettings';
+import BillingPeriodsSettings from './BillingPeriodsSettings';
 import BinanceSettings from './BinanceSettings';
 import AliexpressSettings from './AliexpressSettings';
 import WelcomeEmailSettings from './WelcomeEmailSettings';
@@ -99,6 +100,7 @@ export default function Setting() {
 
       <AliexpressSettings />
 
+      <BillingPeriodsSettings />
       <CustomThemeSettings />
       <BinanceSettings />
 

@@ -361,7 +361,17 @@
     "send_test": "Send test",
     "test_uses_saved": "The test uses the saved text — save first.",
     "welcome_test_sent": "Test sent to {{to}}",
-    "welcome_test_failed": "Could not send the test"
+    "welcome_test_failed": "Could not send the test",
+    "bp_title": "Billing periods",
+    "bp_desc": "Periods merchants can subscribe and renew with. Prices are set on each plan.",
+    "bp_month": "Monthly",
+    "bp_always": "Always on",
+    "bp_quarter": "3 months",
+    "bp_semester": "6 months",
+    "bp_year": "Yearly",
+    "bp_biennial": "2 years",
+    "bp_off_confirm": "Turn “{{period}}” off for all plans? Current subscribers keep it until it ends but can't renew with it.",
+    "bp_note": "Turning a period off keeps current subscriptions and saved prices. Reminder 7 days and 1 day before the end."
   },
   "mail": {
     "title": "Email",
@@ -504,7 +514,12 @@
     "create_first": "Create your first plan →",
     "unlimited_hint": "-1 = unlimited, in every limit",
     "trial_days": "Free trial days (0 = no trial)",
-    "trial_badge": "{{days}}-day free trial"
+    "trial_badge": "{{days}}-day free trial",
+    "quarterly_price": "3-month price",
+    "semiannual_price": "6-month price",
+    "biennial_price": "2-year price",
+    "not_offered": "Not offered",
+    "periods_hint": "Leave empty to hide the period for this plan. To turn it off everywhere: Settings → Billing periods."
   },
   "ctheme": {
     "st_queued": "Generating",

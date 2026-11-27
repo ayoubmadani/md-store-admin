@@ -25,6 +25,7 @@ const INITIAL_FEATURES = {
 
 const INITIAL_FORM = {
   name: '', monthlyPrice: 0, yearlyPrice: 0,
+  quarterlyPrice: null, semiannualPrice: null, biennialPrice: null,
   currency: 'DZD', isActive: true, stripePriceId: '', trialDays: 0,
   features: { ...INITIAL_FEATURES },
 };
@@ -33,6 +34,9 @@ const planToForm = (plan) => ({
   name:          plan.name,
   monthlyPrice:  Number(plan.monthlyPrice),
   yearlyPrice:   Number(plan.yearlyPrice),
+  quarterlyPrice:  plan.quarterlyPrice == null ? null : Number(plan.quarterlyPrice),
+  semiannualPrice: plan.semiannualPrice == null ? null : Number(plan.semiannualPrice),
+  biennialPrice:   plan.biennialPrice == null ? null : Number(plan.biennialPrice),
   currency:      plan.currency,
   isActive:      plan.isActive,
   stripePriceId: plan.stripePriceId || '',
@@ -198,6 +202,13 @@ const NumberInput = ({ value, onChange, min = 0, step = 1 }) => (
     className={inputCls} />
 );
 
+// سعر مدة إضافية: فارغ = المدة غير معروضة لهذه الخطة (null)
+const OptionalPrice = ({ value, onChange, placeholder }) => (
+  <input type="number" min={0} step={1} value={value ?? ''} placeholder={placeholder}
+    onChange={e => { const n = parseFloat(e.target.value); onChange(e.target.value === '' || !Number.isFinite(n) ? null : n); }}
+    className={inputCls} />
+);
+
 const Toggle = ({ checked, onChange, label }) => (
   <label className="flex items-center gap-3 cursor-pointer select-none">
     <div className="relative">
@@ -262,6 +273,22 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
                   <NumberInput value={form.yearlyPrice} onChange={v => set('yearlyPrice', v)} />
                 </Field>
               </div>
+
+              {/* مدد إضافية: فارغ = غير معروضة (وإيقافها لكل الخطط من الإعدادات) */}
+              <div className="grid grid-cols-3 gap-3">
+                {[['quarterlyPrice', 3, 'plan.quarterly_price'], ['semiannualPrice', 6, 'plan.semiannual_price'], ['biennialPrice', 24, 'plan.biennial_price']].map(([key, months, label]) => {
+                  const v = form[key];
+                  const full = form.monthlyPrice * months;
+                  const save = v != null && full > 0 && v < full ? Math.round((1 - v / full) * 100) : 0;
+                  return (
+                    <Field key={key} label={t(label)}>
+                      <OptionalPrice value={v} onChange={n => set(key, n)} placeholder={t('plan.not_offered')} />
+                      {save > 0 && <p className="text-[10px] text-green-600 font-bold mt-1">-{save}%</p>}
+                    </Field>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-gray-400">{t('plan.periods_hint')}</p>
 
               {/* Live savings preview */}
               {form.monthlyPrice > 0 && form.yearlyPrice > 0 && savings > 0 && (

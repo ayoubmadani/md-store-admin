@@ -361,7 +361,17 @@
     "send_test": "Envoyer un test",
     "test_uses_saved": "Le test utilise le texte enregistré — enregistrez d'abord.",
     "welcome_test_sent": "Test envoyé à {{to}}",
-    "welcome_test_failed": "Impossible d'envoyer le test"
+    "welcome_test_failed": "Impossible d'envoyer le test",
+    "bp_title": "Durées d'abonnement",
+    "bp_desc": "Durées disponibles pour s'abonner et renouveler. Le prix se règle dans chaque offre.",
+    "bp_month": "1 mois",
+    "bp_always": "Toujours actif",
+    "bp_quarter": "3 mois",
+    "bp_semester": "6 mois",
+    "bp_year": "1 an",
+    "bp_biennial": "2 ans",
+    "bp_off_confirm": "Arrêter « {{period}} » pour toutes les offres ? Les abonnés la gardent jusqu'à la fin sans pouvoir la renouveler.",
+    "bp_note": "Arrêter une durée ne touche ni les abonnements en cours ni les prix enregistrés. Rappel 7 jours et 1 jour avant la fin."
   },
   "mail": {
     "title": "E-mails",
@@ -504,7 +514,12 @@
     "create_first": "Créer la première offre →",
     "unlimited_hint": "-1 = illimité, pour chaque limite",
     "trial_days": "Jours d'essai gratuit (0 = aucun)",
-    "trial_badge": "Essai gratuit {{days}} jours"
+    "trial_badge": "Essai gratuit {{days}} jours",
+    "quarterly_price": "Prix 3 mois",
+    "semiannual_price": "Prix 6 mois",
+    "biennial_price": "Prix 2 ans",
+    "not_offered": "Non proposé",
+    "periods_hint": "Laissez vide pour masquer la durée de cette offre. Pour l'arrêter partout : Paramètres → Durées d'abonnement."
   },
   "ctheme": {
     "st_queued": "Génération",
