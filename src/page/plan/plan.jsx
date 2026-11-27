@@ -33,7 +33,7 @@ const INITIAL_FORM = {
 const planToForm = (plan) => ({
   name:          plan.name,
   monthlyPrice:  Number(plan.monthlyPrice),
-  yearlyPrice:   Number(plan.yearlyPrice),
+  yearlyPrice:   plan.yearlyPrice == null ? null : Number(plan.yearlyPrice),
   quarterlyPrice:  plan.quarterlyPrice == null ? null : Number(plan.quarterlyPrice),
   semiannualPrice: plan.semiannualPrice == null ? null : Number(plan.semiannualPrice),
   biennialPrice:   plan.biennialPrice == null ? null : Number(plan.biennialPrice),
@@ -90,7 +90,7 @@ const PlanCard = ({ plan, onEdit, onDelete, onToggle }) => {
   const { t } = useTranslation();
   const [showYearly, setShowYearly] = useState(false);
   const f = plan.features || {};
-  const price = showYearly ? Number(plan.yearlyPrice) : Number(plan.monthlyPrice);
+  const price = showYearly ? Number(plan.yearlyPrice ?? 0) : Number(plan.monthlyPrice);
   const savings = plan.monthlyPrice > 0
     ? Math.round((1 - Number(plan.yearlyPrice) / (Number(plan.monthlyPrice) * 12)) * 100)
     : 0;
@@ -271,7 +271,7 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
               <div className="flex flex-col divide-y divide-gray-100 bg-white rounded-xl border border-gray-100">
                 {[
                   { key: 'monthlyPrice', months: 1, label: 'plan.monthly_price', fixed: 'plan.always_on' },
-                  { key: 'yearlyPrice', months: 12, label: 'plan.yearly_price', fixed: 'plan.off_in_settings' },
+                  { key: 'yearlyPrice', months: 12, label: 'plan.yearly_price' },
                   { key: 'quarterlyPrice', months: 3, label: 'plan.quarterly_price' },
                   { key: 'semiannualPrice', months: 6, label: 'plan.semiannual_price' },
                   { key: 'biennialPrice', months: 24, label: 'plan.biennial_price' },
