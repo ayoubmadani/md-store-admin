@@ -203,10 +203,10 @@ const NumberInput = ({ value, onChange, min = 0, step = 1 }) => (
 );
 
 // سعر مدة إضافية: فارغ = المدة غير معروضة لهذه الخطة (null)
-const OptionalPrice = ({ value, onChange, placeholder }) => (
-  <input type="number" min={0} step={1} value={value ?? ''} placeholder={placeholder}
+const OptionalPrice = ({ value, onChange, placeholder, disabled }) => (
+  <input type="number" min={0} step={1} value={value ?? ''} placeholder={placeholder} disabled={disabled}
     onChange={e => { const n = parseFloat(e.target.value); onChange(e.target.value === '' || !Number.isFinite(n) ? null : n); }}
-    className={inputCls} />
+    className={`${inputCls} disabled:bg-gray-50 disabled:text-gray-300`} />
 );
 
 const Toggle = ({ checked, onChange, label }) => (
@@ -225,6 +225,8 @@ const Toggle = ({ checked, onChange, label }) => (
 const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
   const { t } = useTranslation();
   const [form, setForm] = useState(initial);
+  // سعر مدة أوقفها المدير في هذه النافذة — يعود إن أعاد تشغيلها قبل الحفظ
+  const [periodMemo, setPeriodMemo] = useState({});
   const isEditing = mode === 'edit';
 
   useEffect(() => { setForm(initial); }, [initial]);
@@ -265,26 +267,43 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
             {/* Dual pricing block */}
             <div className="bg-gray-50 rounded-2xl p-4 flex flex-col gap-3 border border-gray-100">
               <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">{t('plan.pricing')}</p>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label={t('plan.monthly_price')}>
-                  <NumberInput value={form.monthlyPrice} onChange={v => set('monthlyPrice', v)} />
-                </Field>
-                <Field label={t('plan.yearly_price')}>
-                  <NumberInput value={form.yearlyPrice} onChange={v => set('yearlyPrice', v)} />
-                </Field>
-              </div>
-
-              {/* مدد إضافية: فارغ = غير معروضة (وإيقافها لكل الخطط من الإعدادات) */}
-              <div className="grid grid-cols-3 gap-3">
-                {[['quarterlyPrice', 3, 'plan.quarterly_price'], ['semiannualPrice', 6, 'plan.semiannual_price'], ['biennialPrice', 24, 'plan.biennial_price']].map(([key, months, label]) => {
+              {/* مدة في كل سطر: السعر + التوفير + زر الإيقاف (المدد الإضافية فقط — الإيقاف = غير معروضة لهذه الخطة) */}
+              <div className="flex flex-col divide-y divide-gray-100 bg-white rounded-xl border border-gray-100">
+                {[
+                  { key: 'monthlyPrice', months: 1, label: 'plan.monthly_price', fixed: 'plan.always_on' },
+                  { key: 'yearlyPrice', months: 12, label: 'plan.yearly_price', fixed: 'plan.off_in_settings' },
+                  { key: 'quarterlyPrice', months: 3, label: 'plan.quarterly_price' },
+                  { key: 'semiannualPrice', months: 6, label: 'plan.semiannual_price' },
+                  { key: 'biennialPrice', months: 24, label: 'plan.biennial_price' },
+                ].sort((x, y) => x.months - y.months).map(({ key, months, label, fixed }) => {
                   const v = form[key];
+                  const on = fixed ? true : v != null;
                   const full = form.monthlyPrice * months;
-                  const save = v != null && full > 0 && v < full ? Math.round((1 - v / full) * 100) : 0;
+                  const save = months > 1 && on && full > 0 && v < full ? Math.round((1 - v / full) * 100) : 0;
                   return (
-                    <Field key={key} label={t(label)}>
-                      <OptionalPrice value={v} onChange={n => set(key, n)} placeholder={t('plan.not_offered')} />
-                      {save > 0 && <p className="text-[10px] text-green-600 font-bold mt-1">-{save}%</p>}
-                    </Field>
+                    <div key={key} className="flex items-center gap-3 px-3 py-2.5">
+                      <div className="w-28 shrink-0">
+                        <p className={`text-[12px] font-bold ${on ? 'text-gray-700' : 'text-gray-400 line-through'}`}>{t(label)}</p>
+                        {save > 0 && <p className="text-[10px] text-green-600 font-bold">-{save}%</p>}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        {fixed
+                          ? <NumberInput value={v} onChange={n => set(key, n)} />
+                          : <OptionalPrice value={on ? v : ''} disabled={!on} onChange={n => set(key, n)} placeholder={t('plan.not_offered')} />}
+                      </div>
+                      {fixed ? (
+                        <span className="w-9 shrink-0 text-[9px] text-gray-400 text-center leading-tight" title={t(fixed)}>—</span>
+                      ) : (
+                        <button type="button" role="switch" aria-checked={on} aria-label={t(label)}
+                          onClick={() => {
+                            if (on) { setPeriodMemo(m => ({ ...m, [key]: v })); set(key, null); }
+                            else set(key, periodMemo[key] ?? Math.round(form.monthlyPrice * months));
+                          }}
+                          className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-gray-200'}`}>
+                          <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${on ? 'translate-x-4' : ''}`} />
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>

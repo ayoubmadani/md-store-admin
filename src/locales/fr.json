@@ -519,7 +519,9 @@
     "semiannual_price": "Prix 6 mois",
     "biennial_price": "Prix 2 ans",
     "not_offered": "Non proposé",
-    "periods_hint": "Laissez vide pour masquer la durée de cette offre. Pour l'arrêter partout : Paramètres → Durées d'abonnement."
+    "periods_hint": "Le bouton arrête la durée pour cette offre. Pour toutes les offres (et l'annuel) : Paramètres → Durées.",
+    "always_on": "Toujours actif",
+    "off_in_settings": "Se désactive dans Paramètres → Durées"
   },
   "ctheme": {
     "st_queued": "Génération",
