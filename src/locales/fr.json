@@ -19,7 +19,8 @@
     "settings": "Paramètres",
     "mail": "E-mails",
     "campaigns": "Envois groupés",
-    "ledger": "Journal financier"
+    "ledger": "Journal financier",
+    "site_analytics": "Statistiques du site"
   },
   "layout": {
     "admin_panel": "Panneau d'administration",
@@ -954,5 +955,40 @@
     "domain_inactive": "Inactif",
     "custom_domain": "Perso",
     "no_stores": "Aucune boutique"
+  },
+  "siteGa": {
+    "title": "Statistiques mdstore.top (Google Analytics)",
+    "setup_hint": "Connectez d'abord Google Analytics depuis le tableau de bord marchand, puis indiquez ici l'e-mail du compte et le numéro de propriété GA4 de mdstore.top.",
+    "not_connected": "Le compte {{email}} n'est pas connecté.",
+    "email": "E-mail du compte Google",
+    "property": "Numéro de propriété GA4",
+    "save": "Enregistrer",
+    "realtime": "{{count}} en ce moment",
+    "refresh": "Actualiser",
+    "range_7d": "7 j",
+    "range_28d": "28 j",
+    "range_90d": "90 j",
+    "users": "Visiteurs",
+    "new_users": "Nouveaux",
+    "sessions": "Sessions",
+    "views": "Pages vues",
+    "engagement": "Engagement",
+    "avg_time": "Durée moyenne",
+    "conversions": "De visiteur à marchand",
+    "conversions_hint": "% des nouveaux visiteurs.",
+    "ev_new_visitors": "Nouveaux visiteurs",
+    "ev_sign_up": "Inscriptions",
+    "ev_email_verified": "E-mail vérifié",
+    "ev_start_trial": "Essai démarré",
+    "ev_activate_free_plan": "Offre gratuite",
+    "ev_purchase": "Paiements",
+    "daily": "Visiteurs par jour",
+    "signups_by_channel": "Inscriptions par source",
+    "channels": "Sources de trafic",
+    "hosts": "Sites",
+    "pages": "Pages les plus vues",
+    "countries": "Pays",
+    "devices": "Appareils",
+    "updated": "Mis à jour {{time}}"
   }
 }

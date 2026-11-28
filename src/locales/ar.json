@@ -19,7 +19,8 @@
     "settings": "الإعدادات",
     "mail": "البريد",
     "campaigns": "رسائل جماعية",
-    "ledger": "السجل المالي"
+    "ledger": "السجل المالي",
+    "site_analytics": "إحصائيات الموقع"
   },
   "layout": {
     "admin_panel": "لوحة الإدارة",
@@ -954,5 +955,40 @@
     "domain_inactive": "غير مفعّل",
     "custom_domain": "خاص",
     "no_stores": "لا متاجر بعد"
+  },
+  "siteGa": {
+    "title": "إحصائيات mdstore.top (Google Analytics)",
+    "setup_hint": "اربط Google Analytics أولاً من لوحة التاجر بحسابك (الإعدادات ← Google Analytics)، ثم اكتب هنا بريد ذلك الحساب ورقم خاصية GA4 الخاصة بـ mdstore.top.",
+    "not_connected": "الحساب {{email}} غير مربوط بـ Google Analytics في لوحة التاجر.",
+    "email": "بريد حساب Google",
+    "property": "رقم خاصية GA4",
+    "save": "حفظ",
+    "realtime": "{{count}} الآن",
+    "refresh": "تحديث",
+    "range_7d": "7 أيام",
+    "range_28d": "28 يوماً",
+    "range_90d": "90 يوماً",
+    "users": "الزوار",
+    "new_users": "زوار جدد",
+    "sessions": "الجلسات",
+    "views": "المشاهدات",
+    "engagement": "التفاعل",
+    "avg_time": "متوسط المدة",
+    "conversions": "من زائر إلى تاجر",
+    "conversions_hint": "النسبة بين القوسين = من الزوار الجدد. الأحداث تُرسل من اللوحة بعد نشر التحديث الأخير.",
+    "ev_new_visitors": "زوار جدد",
+    "ev_sign_up": "سجّلوا حساباً",
+    "ev_email_verified": "أكّدوا البريد",
+    "ev_start_trial": "بدأوا تجربة مجانية",
+    "ev_activate_free_plan": "فعّلوا الخطة المجانية",
+    "ev_purchase": "دفعوا (اشتراك أو شحن)",
+    "daily": "الزوار يومياً",
+    "signups_by_channel": "التسجيلات حسب المصدر",
+    "channels": "مصادر الزيارات",
+    "hosts": "المواقع",
+    "pages": "أكثر الصفحات زيارة",
+    "countries": "الدول",
+    "devices": "الأجهزة",
+    "updated": "آخر تحديث {{time}} (كل 15 دقيقة)"
   }
 }

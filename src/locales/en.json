@@ -19,7 +19,8 @@
     "settings": "Settings",
     "mail": "Email",
     "campaigns": "Email campaigns",
-    "ledger": "Financial log"
+    "ledger": "Financial log",
+    "site_analytics": "Site analytics"
   },
   "layout": {
     "admin_panel": "Admin panel",
@@ -954,5 +955,40 @@
     "domain_inactive": "Inactive",
     "custom_domain": "Custom",
     "no_stores": "No stores yet"
+  },
+  "siteGa": {
+    "title": "mdstore.top analytics (Google Analytics)",
+    "setup_hint": "First connect Google Analytics from the merchant dashboard with your account, then enter that account's email and mdstore.top's GA4 property number here.",
+    "not_connected": "Account {{email}} is not connected.",
+    "email": "Google account email",
+    "property": "GA4 property number",
+    "save": "Save",
+    "realtime": "{{count}} now",
+    "refresh": "Refresh",
+    "range_7d": "7 days",
+    "range_28d": "28 days",
+    "range_90d": "90 days",
+    "users": "Users",
+    "new_users": "New users",
+    "sessions": "Sessions",
+    "views": "Page views",
+    "engagement": "Engagement",
+    "avg_time": "Avg. session",
+    "conversions": "Visitor to merchant",
+    "conversions_hint": "% of new visitors.",
+    "ev_new_visitors": "New visitors",
+    "ev_sign_up": "Signed up",
+    "ev_email_verified": "Verified email",
+    "ev_start_trial": "Started a trial",
+    "ev_activate_free_plan": "Free plan",
+    "ev_purchase": "Paid (plan or top-up)",
+    "daily": "Daily visitors",
+    "signups_by_channel": "Sign-ups by source",
+    "channels": "Traffic sources",
+    "hosts": "Sites",
+    "pages": "Top pages",
+    "countries": "Countries",
+    "devices": "Devices",
+    "updated": "Updated {{time}}"
   }
 }

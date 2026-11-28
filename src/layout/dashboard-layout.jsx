@@ -26,6 +26,7 @@ const MENU = [
   { key: 'campaigns', path: '/campaigns', icon: Megaphone },
   { key: 'images', path: '/images', icon: Image },
   { key: 'ledger', path: '/ledger', icon: Wallet },
+  { key: 'site_analytics', path: '/site-analytics', icon: BarChart3 },
   { key: 'settings', path: '/settings', icon: Settings },
 ];
 
