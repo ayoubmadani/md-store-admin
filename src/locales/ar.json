@@ -989,6 +989,15 @@
     "pages": "أكثر الصفحات زيارة",
     "countries": "الدول",
     "devices": "الأجهزة",
-    "updated": "آخر تحديث {{time}} (كل 15 دقيقة)"
+    "updated": "آخر تحديث {{time}} (كل 15 دقيقة)",
+    "connect_hint": "اربط حساب Google الذي فيه خاصية GA4 للموقع (قراءة فقط)، ثم اختر الخاصية.",
+    "connect": "ربط Google Analytics",
+    "connected_as": "مربوط بحساب",
+    "pick_property": "خاصية GA4 لموقع mdstore.top",
+    "change": "تغيير",
+    "disconnect": "فصل Google Analytics",
+    "disconnect_confirm": "فصل حساب Google عن إحصائيات الموقع؟",
+    "ok_connected": "تم ربط Google Analytics — اختر الآن خاصية الموقع.",
+    "err_connect": "تعذر الربط مع Google. إن ظهر «تطبيق غير موثّق» اختر «متقدم ← المتابعة»، أو تأكد أن بريدك ضمن Test users."
   }
 }

@@ -989,6 +989,15 @@
     "pages": "Top pages",
     "countries": "Countries",
     "devices": "Devices",
-    "updated": "Updated {{time}}"
+    "updated": "Updated {{time}}",
+    "connect_hint": "Connect the Google account that holds the site's GA4 property (read-only), then pick it.",
+    "connect": "Connect Google Analytics",
+    "connected_as": "Connected as",
+    "pick_property": "GA4 property for mdstore.top",
+    "change": "Change",
+    "disconnect": "Disconnect",
+    "disconnect_confirm": "Disconnect the Google account?",
+    "ok_connected": "Google Analytics connected — now pick the property.",
+    "err_connect": "Could not connect to Google."
   }
 }

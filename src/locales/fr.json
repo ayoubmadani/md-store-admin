@@ -989,6 +989,15 @@
     "pages": "Pages les plus vues",
     "countries": "Pays",
     "devices": "Appareils",
-    "updated": "Mis à jour {{time}}"
+    "updated": "Mis à jour {{time}}",
+    "connect_hint": "Connectez le compte Google qui contient la propriété GA4 du site (lecture seule), puis choisissez-la.",
+    "connect": "Connecter Google Analytics",
+    "connected_as": "Connecté avec",
+    "pick_property": "Propriété GA4 de mdstore.top",
+    "change": "Modifier",
+    "disconnect": "Déconnecter",
+    "disconnect_confirm": "Déconnecter le compte Google ?",
+    "ok_connected": "Google Analytics connecté — choisissez la propriété.",
+    "err_connect": "Échec de la connexion à Google."
   }
 }

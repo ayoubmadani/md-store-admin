@@ -38,44 +38,75 @@ function Bars({ rows, label, value }) {
   );
 }
 
+// ربط مباشر من الأدمن: زر Google ← اختيار خاصية GA4 للموقع من القائمة
 function Setup({ initial, onSaved }) {
   const { t } = useTranslation();
-  const [email, setEmail] = useState(initial?.email || '');
-  const [propertyId, setPropertyId] = useState(initial?.propertyId || '');
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const save = async (e) => {
-    e.preventDefault();
-    setSaving(true);
+  const [properties, setProperties] = useState(null);
+  const [propertyId, setPropertyId] = useState(initial?.propertyId || '');
+  const connected = !!initial?.email && initial?.reason !== 'not_connected';
+
+  useEffect(() => {
+    if (!connected) return;
+    api.get('/admin/google-analytics/properties')
+      .then(({ data }) => setProperties(data))
+      .catch((err) => { setProperties([]); setError(err.response?.data?.message || err.message); });
+  }, [connected]);
+
+  const connect = async () => {
+    setBusy(true);
     setError('');
     try {
-      await api.put('/admin/settings', { platformGaEmail: email.trim(), platformGaPropertyId: propertyId.trim() });
+      const { data } = await api.get('/admin/google-analytics/connect-url');
+      window.location.href = data.url;
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+      setBusy(false);
+    }
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api.put('/admin/google-analytics/property', { propertyId });
       onSaved();
     } catch (err) {
       const m = err.response?.data?.message;
       setError((Array.isArray(m) ? m[0] : m) || t('settings.save_failed'));
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   };
-  const input = 'w-full px-3 py-2 text-sm font-bold border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 bg-gray-50 focus:bg-white';
+
   return (
-    <form onSubmit={save} className={`${card} space-y-4 max-w-xl`}>
-      <p className="text-sm text-gray-600 leading-relaxed">{t('siteGa.setup_hint')}</p>
-      {initial?.reason === 'not_connected' && <p className="text-xs font-bold text-amber-700 bg-amber-50 p-3 rounded-xl">{t('siteGa.not_connected', { email: initial.email })}</p>}
-      <label className="block space-y-1.5">
-        <span className="text-xs font-bold text-gray-500">{t('siteGa.email')}</span>
-        <input type="email" required dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder="you@gmail.com" />
-      </label>
-      <label className="block space-y-1.5">
-        <span className="text-xs font-bold text-gray-500">{t('siteGa.property')}</span>
-        <input required dir="ltr" inputMode="numeric" value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className={input} placeholder="473499425" />
-      </label>
+    <div className={`${card} space-y-4 max-w-xl`}>
+      {!connected ? (
+        <>
+          <p className="text-sm text-gray-600 leading-relaxed">{t('siteGa.connect_hint')}</p>
+          <button onClick={connect} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">
+            {busy ? <Loader2 size={15} className="animate-spin" /> : <BarChart3 size={15} />}{t('siteGa.connect')}
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-gray-600">{t('siteGa.connected_as')} <b dir="ltr">{initial.email}</b></p>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-bold text-gray-500">{t('siteGa.pick_property')}</span>
+            <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)} disabled={!properties}
+              className="w-full px-3 py-2 text-sm font-bold border border-gray-200 rounded-xl bg-gray-50">
+              <option value="">{properties ? '—' : '…'}</option>
+              {(properties ?? []).map((p) => <option key={p.propertyId} value={p.propertyId}>{p.propertyName} — {p.accountName} ({p.propertyId})</option>)}
+            </select>
+          </label>
+          <button onClick={save} disabled={busy || !propertyId} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">
+            {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}{t('siteGa.save')}
+          </button>
+        </>
+      )}
       {error && <p className="text-sm font-bold text-red-600">{error}</p>}
-      <button disabled={saving} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">
-        {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}{t('siteGa.save')}
-      </button>
-    </form>
+    </div>
   );
 }
 
@@ -86,6 +117,14 @@ export default function SiteAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [nonce, setNonce] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [notice, setNotice] = useState(() => {
+    const q = new URLSearchParams(window.location.search).get('ga');
+    return q === 'connected' ? 'ok' : q === 'error' ? 'error' : null;
+  });
+  useEffect(() => {
+    if (notice) window.history.replaceState(null, '', window.location.pathname);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -122,6 +161,7 @@ export default function SiteAnalyticsPage() {
             ))}
           </div>
           <button onClick={() => setNonce((n) => n + 1)} className="p-2 rounded-xl border border-gray-200 text-gray-500" title={t('siteGa.refresh')}><RefreshCcw size={14} /></button>
+          <button onClick={() => setEditing((v) => !v)} className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600">{t('siteGa.change')}</button>
         </div>
       )}
     </div>
@@ -129,7 +169,27 @@ export default function SiteAnalyticsPage() {
 
   if (loading && !data) return <div className="p-6 space-y-6">{header}<div className="flex justify-center py-16"><Loader2 className="animate-spin text-gray-400" /></div></div>;
   if (error) return <div className="p-6 space-y-6">{header}<p className="text-sm font-bold text-red-600">{error}</p></div>;
-  if (!data?.configured) return <div className="p-6 space-y-6">{header}<Setup initial={data} onSaved={() => setNonce((n) => n + 1)} /></div>;
+  const banner = notice && (
+    <p className={`p-3 rounded-xl text-sm font-bold ${notice === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+      {t(notice === 'ok' ? 'siteGa.ok_connected' : 'siteGa.err_connect')}
+    </p>
+  );
+  const disconnect = async () => {
+    if (!window.confirm(t('siteGa.disconnect_confirm'))) return;
+    await api.delete('/admin/google-analytics/account');
+    setEditing(false);
+    setNonce((n) => n + 1);
+  };
+  if (!data?.configured || editing) {
+    return (
+      <div className="p-6 space-y-6">
+        {header}
+        {banner}
+        <Setup initial={data} onSaved={() => { setEditing(false); setNotice(null); setNonce((n) => n + 1); }} />
+        {data?.email && <button onClick={disconnect} className="text-xs font-bold text-red-600">{t('siteGa.disconnect')}</button>}
+      </div>
+    );
+  }
 
   const tot = data.totals;
   const kpis = [
