@@ -132,7 +132,7 @@ function Importer({ onSaved }) {
     <div className="space-y-4">
       <div className={`${card} p-5 grid md:grid-cols-[auto_1fr] gap-5 items-start`}>
         <div className="flex items-center gap-3">
-          {data.store.logo ? <img src={data.store.logo} alt="" className="w-16 h-16 rounded-xl object-cover border" /> : <span className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center"><Store size={22} className="text-gray-400" /></span>}
+          {data.store.logo ? <img src={data.store.logo} referrerPolicy="no-referrer" alt="" className="w-16 h-16 rounded-xl object-cover border" /> : <span className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center"><Store size={22} className="text-gray-400" /></span>}
           <div>
             <p className="font-black">{data.store.name}</p>
             <p className="text-xs text-gray-500">{t('demo.found', { n: data.products.length, real: data.products.filter((p) => p.hasRealPrice).length })}</p>
@@ -167,7 +167,7 @@ function Importer({ onSaved }) {
           return (
             <div key={p.id} className={`${card} overflow-hidden ${on ? 'ring-2 ring-blue-500' : 'opacity-75'}`}>
               <button type="button" onClick={() => toggle(p.id)} className="relative block w-full aspect-square bg-gray-100">
-                {p.images[0] ? <img src={p.images[0]} alt="" loading="lazy" className="w-full h-full object-cover" /> : <ImageOff className="m-auto text-gray-300" />}
+                {p.images[0] ? <img src={p.images[0]} referrerPolicy="no-referrer" alt="" loading="lazy" className="w-full h-full object-cover" /> : <ImageOff className="m-auto text-gray-300" />}
                 <span className={`absolute top-2 start-2 w-6 h-6 rounded-md border-2 flex items-center justify-center ${on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-300'}`}>{on && <CheckCircle2 size={14} />}</span>
                 <span className="absolute bottom-2 end-2 px-1.5 rounded bg-black/60 text-white text-[10px] font-bold">{p.images.length}</span>
               </button>
