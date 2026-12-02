@@ -1073,6 +1073,11 @@
     "ed_activate": "تفعيل المتجر",
     "ed_deactivate": "إيقاف المتجر",
     "ed_activated": "تم تفعيل المتجر",
-    "ed_deactivated": "تم إيقاف المتجر"
+    "ed_deactivated": "تم إيقاف المتجر",
+    "color_primary": "اللون الرئيسي",
+    "color_secondary": "اللون الثانوي",
+    "color_custom": "لون آخر",
+    "color_used": "الثيم المختار يستعمل هذين اللونين.",
+    "color_fixed": "الثيم المختار ألوانه ثابتة — اللونان يُحفظان ويظهران في الثيمات التي تدعم الألوان (Color showcase، Swift، Eshop pro)."
   }
 }

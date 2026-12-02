@@ -67,7 +67,7 @@ export function bestFirst(products, n = 20) {
 export function toCreateBody({ store, url }, selected, edits, form) {
   return {
     source: { type: 'ouedkniss', id: store.id, url },
-    store: { name: form.name, logo: store.logo, subdomain: form.subdomain || undefined },
+    store: { name: form.name, logo: store.logo, subdomain: form.subdomain || undefined, primaryColor: form.primaryColor, secondaryColor: form.secondaryColor },
     themeId: form.themeId || null,
     email: form.email?.trim() || null,
     language: form.language || 'ar',

@@ -1073,6 +1073,11 @@
     "ed_activate": "Activate store",
     "ed_deactivate": "Deactivate store",
     "ed_activated": "Store activated",
-    "ed_deactivated": "Store deactivated"
+    "ed_deactivated": "Store deactivated",
+    "color_primary": "Primary color",
+    "color_secondary": "Secondary color",
+    "color_custom": "Other color",
+    "color_used": "The chosen theme uses these colors.",
+    "color_fixed": "The chosen theme has fixed colors — they are saved and used by themes that support colors (Color showcase, Swift, Eshop pro)."
   }
 }
