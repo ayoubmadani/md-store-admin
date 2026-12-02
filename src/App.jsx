@@ -3,6 +3,7 @@ import LedgerPage from './page/ledger/ledger';
 import SiteAnalyticsPage from './page/site-analytics/site-analytics';
 import DemoStoresPage from './page/demo-stores/demo-stores';
 import DemoStoreEditPage from './page/demo-stores/demo-store-edit';
+import ProspectsPage from './page/prospects/prospects';
 import { hideSplash } from './lib/splash'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { GoogleOAuthProvider } from '@react-oauth/google'
@@ -68,6 +69,7 @@ export default function App() {
                 <Route path='site-analytics' element={<SiteAnalyticsPage />} />
                 <Route path='demo-stores' element={<DemoStoresPage />} />
                 <Route path='demo-stores/:id' element={<DemoStoreEditPage />} />
+                <Route path='prospects' element={<ProspectsPage />} />
                 <Route path='campaigns' element={<CampaignsPage />} />
               </Route>
             </Route>
