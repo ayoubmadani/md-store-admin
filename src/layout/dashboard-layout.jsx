@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Ban, MessageSquareOff, BarChart3, Globe2, Image, Layers, LogOut, Mail, Menu, Package, Palette, Percent, PhoneCall, Settings, ShoppingCart, Sparkles, Store, Users, X, Crown, Inbox, Megaphone, Wallet } from 'lucide-react';
+import { Ban, MessageSquareOff, BarChart3, Globe2, Image, Layers, LogOut, Mail, Menu, Package, Palette, Percent, PhoneCall, Settings, ShoppingCart, Sparkles, Store, Users, X, Crown, Inbox, Megaphone, Wallet, Download } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { LANGS } from '../i18n';
 
@@ -11,6 +11,7 @@ const MENU = [
   { key: 'orders', path: '/orders', icon: ShoppingCart, bottom: true },
   { key: 'users', path: '/users', icon: Users, bottom: true },
   { key: 'stores', path: '/stores', icon: Store, bottom: true },
+  { key: 'demo_stores', path: '/demo-stores', icon: Download },
   { key: 'products', path: '/products', icon: Package },
   { key: 'bans', path: '/bans', icon: Ban },
   { key: 'bad_words', path: '/bad-words', icon: MessageSquareOff },

@@ -1,0 +1,327 @@
+[
+ {
+  "id": "58861308",
+  "title": "APPAREIL MASSAGE PIEDS PM NOIR",
+  "slug": "طب-و-صحة-appareil-massage-pieds-pm-noir-الأبيار-الجزائر",
+  "createdAt": "2026-11-18T10:12:57.000Z",
+  "isFromStore": true,
+  "isCommentEnabled": true,
+  "userReaction": null,
+  "hasDelivery": true,
+  "deliveryType": "DELIVERY_AVAILABLE",
+  "paymentMethod": "PAYMENT_ON_DELIVERY",
+  "likeCount": 0,
+  "description": "Vue de la surface et des commandes du masseur de pieds PM.\nVersion PM uniquement",
+  "status": "PUBLISHED",
+  "store": {
+   "id": "13543",
+   "name": "PARAPHARM_EL_BIAR",
+   "slug": "parapharm-el-biar",
+   "imageUrl": "https://cdn.ouedkniss.com/stores/13543/Logo.jpg",
+   "isOfficial": false,
+   "isVerified": false,
+   "viewAsStore": true,
+   "__typename": "Store"
+  },
+  "defaultMedia": {
+   "mediaUrl": "https://cdn9.ouedkniss.com/400/medias/announcements/images/YEQ3R2/3pEj2szUZMNPTenkr8uhX2JX53CC4lOg4E2tNjI4.jpg",
+   "mimeType": "image/jpeg",
+   "thumbnail": null,
+   "__typename": "AnnouncementMedia"
+  },
+  "medias": [
+   {
+    "mediaUrl": "https://cdn9.ouedkniss.com/200/medias/announcements/images/YEQ3R2/3pEj2szUZMNPTenkr8uhX2JX53CC4lOg4E2tNjI4.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/LKYycrFzuf1XGVFSMlH7BiZ7h3zxKq1pd6MkX8E2.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn7.ouedkniss.com/200/medias/announcements/images/YEQ3R2/1O904AZraAoATUMom9GgAkp8uk5VShQjJSZtBR8Y.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   }
+  ],
+  "price": 1,
+  "pricePreview": 1,
+  "priceUnit": "UNIT",
+  "oldPrice": null,
+  "oldPricePreview": null,
+  "priceType": null,
+  "exchangeType": null,
+  "category": {
+   "id": "582",
+   "slug": "materiaux_equipement-medical_sante",
+   "deliveryType": "PRODUCT",
+   "__typename": "Category"
+  },
+  "__typename": "Announcement"
+ },
+ {
+  "id": "58861302",
+  "title": "APPAREIL MASSAGE PIEDS PM",
+  "slug": "طب-و-صحة-appareil-massage-pieds-pm-الأبيار-الجزائر",
+  "createdAt": "2026-11-18T10:12:50.000Z",
+  "isFromStore": true,
+  "isCommentEnabled": true,
+  "userReaction": null,
+  "hasDelivery": true,
+  "deliveryType": "DELIVERY_AVAILABLE",
+  "paymentMethod": "PAYMENT_ON_DELIVERY",
+  "likeCount": 0,
+  "description": "Appareil de massage des pieds, format PM.\nVersion PM uniquement, boîtier noir vi",
+  "status": "PUBLISHED",
+  "store": {
+   "id": "13543",
+   "name": "PARAPHARM_EL_BIAR",
+   "slug": "parapharm-el-biar",
+   "imageUrl": "https://cdn.ouedkniss.com/stores/13543/Logo.jpg",
+   "isOfficial": false,
+   "isVerified": false,
+   "viewAsStore": true,
+   "__typename": "Store"
+  },
+  "defaultMedia": {
+   "mediaUrl": "https://cdn7.ouedkniss.com/400/medias/announcements/images/YEQ3R2/P1cvA6ONWfsebMarhCa1sYMfmnh0SQYLPWCOz5jh.jpg",
+   "mimeType": "image/jpeg",
+   "thumbnail": null,
+   "__typename": "AnnouncementMedia"
+  },
+  "medias": [
+   {
+    "mediaUrl": "https://cdn7.ouedkniss.com/200/medias/announcements/images/YEQ3R2/P1cvA6ONWfsebMarhCa1sYMfmnh0SQYLPWCOz5jh.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/Jvdn5powLHHSve0j44jISfBTIDsHBNzAR159m2NS.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn7.ouedkniss.com/200/medias/announcements/images/YEQ3R2/kyljtqi1dycuNXyC7d41GCw98Yp1cu7BmO0OKP3G.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   }
+  ],
+  "price": 1,
+  "pricePreview": 1,
+  "priceUnit": "UNIT",
+  "oldPrice": null,
+  "oldPricePreview": null,
+  "priceType": null,
+  "exchangeType": null,
+  "category": {
+   "id": "582",
+   "slug": "materiaux_equipement-medical_sante",
+   "deliveryType": "PRODUCT",
+   "__typename": "Category"
+  },
+  "__typename": "Announcement"
+ },
+ {
+  "id": "58861449",
+  "title": "PARAVENT MEDICAL MOBILE 4 PANNEAUX",
+  "slug": "طب-و-صحة-paravent-medical-mobile-4-panneaux-الأبيار-الجزائر",
+  "createdAt": "2026-11-18T00:46:41.000Z",
+  "isFromStore": true,
+  "isCommentEnabled": true,
+  "userReaction": null,
+  "hasDelivery": true,
+  "deliveryType": "DELIVERY_AVAILABLE",
+  "paymentMethod": "PAYMENT_ON_DELIVERY",
+  "likeCount": 0,
+  "description": "Vue du paravent médical et de sa structure mobile.\nVersion 4 volets sélectionnée",
+  "status": "PUBLISHED",
+  "store": {
+   "id": "13543",
+   "name": "PARAPHARM_EL_BIAR",
+   "slug": "parapharm-el-biar",
+   "imageUrl": "https://cdn.ouedkniss.com/stores/13543/Logo.jpg",
+   "isOfficial": false,
+   "isVerified": false,
+   "viewAsStore": true,
+   "__typename": "Store"
+  },
+  "defaultMedia": {
+   "mediaUrl": "https://cdn7.ouedkniss.com/400/medias/announcements/images/YEQ3R2/9e3eWSeDtqVzT2JYEODA5Cda6uvB7myLgkMV6SuZ.jpg",
+   "mimeType": "image/jpeg",
+   "thumbnail": null,
+   "__typename": "AnnouncementMedia"
+  },
+  "medias": [
+   {
+    "mediaUrl": "https://cdn7.ouedkniss.com/200/medias/announcements/images/YEQ3R2/9e3eWSeDtqVzT2JYEODA5Cda6uvB7myLgkMV6SuZ.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn7.ouedkniss.com/200/medias/announcements/images/YEQ3R2/sPYrmozc3ktL6W4SlrpNPXG6MySfmLgK6EqJinrA.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/E20VlPXSrqDGQTiRR1EYiifiEhtdT1hyfYoOyxiZ.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   }
+  ],
+  "price": 1,
+  "pricePreview": 1,
+  "priceUnit": "UNIT",
+  "oldPrice": null,
+  "oldPricePreview": null,
+  "priceType": null,
+  "exchangeType": null,
+  "category": {
+   "id": "582",
+   "slug": "materiaux_equipement-medical_sante",
+   "deliveryType": "PRODUCT",
+   "__typename": "Category"
+  },
+  "__typename": "Announcement"
+ },
+ {
+  "id": "58861443",
+  "title": "PARAVENT QUATRE VOLETS TISSU BLEU",
+  "slug": "طب-و-صحة-paravent-quatre-volets-tissu-bleu-الأبيار-الجزائر",
+  "createdAt": "2026-11-18T00:45:44.000Z",
+  "isFromStore": true,
+  "isCommentEnabled": true,
+  "userReaction": null,
+  "hasDelivery": true,
+  "deliveryType": "DELIVERY_AVAILABLE",
+  "paymentMethod": "PAYMENT_ON_DELIVERY",
+  "likeCount": 0,
+  "description": "Présentation du paravent déployé pour visualiser ses quatre panneaux.\nVersion 4 ",
+  "status": "PUBLISHED",
+  "store": {
+   "id": "13543",
+   "name": "PARAPHARM_EL_BIAR",
+   "slug": "parapharm-el-biar",
+   "imageUrl": "https://cdn.ouedkniss.com/stores/13543/Logo.jpg",
+   "isOfficial": false,
+   "isVerified": false,
+   "viewAsStore": true,
+   "__typename": "Store"
+  },
+  "defaultMedia": {
+   "mediaUrl": "https://cdn8.ouedkniss.com/400/medias/announcements/images/YEQ3R2/SaGf9OCUTmQOexoS2xpgyfTj5R8gOl1iN0OpNxsO.jpg",
+   "mimeType": "image/jpeg",
+   "thumbnail": null,
+   "__typename": "AnnouncementMedia"
+  },
+  "medias": [
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/SaGf9OCUTmQOexoS2xpgyfTj5R8gOl1iN0OpNxsO.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn9.ouedkniss.com/200/medias/announcements/images/YEQ3R2/LfwFjCfeKX1BWyzXto1KzZnyFowkdpZNtsiKOyLL.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/kiSAqa11zl2DWOM4NQn8vzH2uAcBv0V1ghqlWDiA.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   }
+  ],
+  "price": 1,
+  "pricePreview": 1,
+  "priceUnit": "UNIT",
+  "oldPrice": null,
+  "oldPricePreview": null,
+  "priceType": null,
+  "exchangeType": null,
+  "category": {
+   "id": "582",
+   "slug": "materiaux_equipement-medical_sante",
+   "deliveryType": "PRODUCT",
+   "__typename": "Category"
+  },
+  "__typename": "Announcement"
+ },
+ {
+  "id": "58861440",
+  "title": "PARAVENT MEDICAL 4 VOLETS",
+  "slug": "طب-و-صحة-paravent-medical-4-volets-الأبيار-الجزائر",
+  "createdAt": "2026-11-18T00:45:00.000Z",
+  "isFromStore": true,
+  "isCommentEnabled": true,
+  "userReaction": null,
+  "hasDelivery": true,
+  "deliveryType": "DELIVERY_AVAILABLE",
+  "paymentMethod": "PAYMENT_ON_DELIVERY",
+  "likeCount": 0,
+  "description": "Paravent médical quatre volets, avec panneaux en tissu bleu.\nVersion 4 volets sé",
+  "status": "PUBLISHED",
+  "store": {
+   "id": "13543",
+   "name": "PARAPHARM_EL_BIAR",
+   "slug": "parapharm-el-biar",
+   "imageUrl": "https://cdn.ouedkniss.com/stores/13543/Logo.jpg",
+   "isOfficial": false,
+   "isVerified": false,
+   "viewAsStore": true,
+   "__typename": "Store"
+  },
+  "defaultMedia": {
+   "mediaUrl": "https://cdn8.ouedkniss.com/400/medias/announcements/images/YEQ3R2/Cdqsdtf4vSv4pNLYQ3TGEFFKUFwzeU0bcdDvWiXG.jpg",
+   "mimeType": "image/jpeg",
+   "thumbnail": null,
+   "__typename": "AnnouncementMedia"
+  },
+  "medias": [
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/Cdqsdtf4vSv4pNLYQ3TGEFFKUFwzeU0bcdDvWiXG.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn8.ouedkniss.com/200/medias/announcements/images/YEQ3R2/IcmpJZpBvEPS4y18JWQLSmmQNuD3MtchddZnFXd5.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   },
+   {
+    "mediaUrl": "https://cdn9.ouedkniss.com/200/medias/announcements/images/YEQ3R2/UsYMlHZflsKP8yIRxtyAbpW5Gk2WB49HJvkERaT4.jpg",
+    "mimeType": "image/jpeg",
+    "thumbnail": null,
+    "__typename": "AnnouncementMedia"
+   }
+  ],
+  "price": 1,
+  "pricePreview": 1,
+  "priceUnit": "UNIT",
+  "oldPrice": null,
+  "oldPricePreview": null,
+  "priceType": null,
+  "exchangeType": null,
+  "category": {
+   "id": "582",
+   "slug": "materiaux_equipement-medical_sante",
+   "deliveryType": "PRODUCT",
+   "__typename": "Category"
+  },
+  "__typename": "Announcement"
+ }
+]

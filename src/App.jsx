@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import LedgerPage from './page/ledger/ledger';
 import SiteAnalyticsPage from './page/site-analytics/site-analytics';
+import DemoStoresPage from './page/demo-stores/demo-stores';
 import { hideSplash } from './lib/splash'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { GoogleOAuthProvider } from '@react-oauth/google'
@@ -64,6 +65,7 @@ export default function App() {
                 <Route path='mail' element={<MailboxPage />} />
                 <Route path='ledger' element={<LedgerPage />} />
                 <Route path='site-analytics' element={<SiteAnalyticsPage />} />
+                <Route path='demo-stores' element={<DemoStoresPage />} />
                 <Route path='campaigns' element={<CampaignsPage />} />
               </Route>
             </Route>

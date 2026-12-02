@@ -1,0 +1,107 @@
+// استيراد متجر من وادكنيس — يعمل في المتصفح فقط (لا خادم): زر في شريط المفضّلة يعمل داخل صفحة وادكنيس
+// (مسموح له بمناداة واجهتهم)، يجمع الإعلانات صفحة صفحة ثم يسلّمها لصفحة الأدمن (postMessage، أو ملف JSON).
+// اختبار: node --test src/lib/ouedkniss.test.mjs
+
+export const OK_ORIGIN = 'https://www.ouedkniss.com';
+export const MSG = 'mds-ouedkniss';
+// نفس طلب موقعهم (AnnouncementBrowser) — كما التُقط من متصفح حقيقي
+export const OK_QUERY = "query AnnouncementBrowser($q: String, $filter: SearchFilterInput!, $mediaSize: MediaSize = MEDIUM) {\n  search(q: $q, filter: $filter) {\n    announcements {\n      data {\n        ...AnnouncementContent\n        __typename\n      }\n      paginatorInfo {\n        lastPage\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AnnouncementContent on Announcement {\n  id\n  title\n  slug\n  createdAt: refreshedAt\n  isFromStore\n  isCommentEnabled\n  userReaction {\n    isBookmarked\n    isLiked\n    __typename\n  }\n  hasDelivery\n  deliveryType\n  paymentMethod\n  likeCount\n  description\n  status\n  cities {\n    id\n    name\n    slug\n    region {\n      id\n      name\n      slug\n      __typename\n    }\n    __typename\n  }\n  store {\n    id\n    name\n    slug\n    imageUrl\n    isOfficial\n    isVerified\n    viewAsStore\n    __typename\n  }\n  user {\n    id\n    __typename\n  }\n  defaultMedia(size: $mediaSize) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  medias(size: SMALL) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  price\n  pricePreview\n  priceUnit\n  oldPrice\n  oldPricePreview\n  priceType\n  exchangeType\n  category {\n    id\n    slug\n    deliveryType\n    __typename\n  }\n  __typename\n}";
+export const MAX_PAGES = 50;
+
+/** صورة بدقة أعلى: cdnX.ouedkniss.com/200/... ← cdn.ouedkniss.com/800/... */
+export function bigImage(u) {
+  try {
+    const x = new URL(u);
+    if (!x.hostname.includes('ouedkniss')) return u;
+    const parts = x.pathname.split('/').filter(Boolean);
+    if (/^\d+$/.test(parts[0])) parts[0] = '800'; else parts.unshift('800');
+    return `https://cdn.ouedkniss.com/${parts.join('/')}`;
+  } catch { return null; }
+}
+
+/** وصف نصي ← HTML بسيط (أسطر وفقرات)، والنص يُهرَّب */
+export function textToHtml(t) {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(t || '').trim().split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+}
+
+/** إعلانات وادكنيس الخام ← { store, products } (بلا تكرار) — السعر 1 دج يعني «في الخاص» */
+export function parseOuedkniss(payload) {
+  const items = Array.isArray(payload?.items) ? payload.items : [];
+  const seen = new Map();
+  let store = null;
+  for (const a of items) {
+    if (!a?.id) continue;
+    if (!store && a.store) store = { id: String(a.store.id ?? payload.storeId ?? ''), name: a.store.name || '', slug: a.store.slug || '', logo: a.store.imageUrl ? bigImage(a.store.imageUrl) || a.store.imageUrl : null };
+    const prev = seen.get(a.id) || { images: [] };
+    const medias = [a.defaultMedia, ...(a.medias || [])].map((m) => (typeof m === 'string' ? m : m?.mediaUrl)).filter(Boolean).map(bigImage).filter(Boolean);
+    const price = Number(a.price);
+    seen.set(a.id, {
+      id: String(a.id),
+      title: String(a.title || prev.title || '').trim(),
+      description: a.description ?? prev.description ?? '',
+      price: Number.isFinite(price) ? price : null,
+      oldPrice: Number(a.oldPrice) > 0 ? Number(a.oldPrice) : null,
+      images: [...new Set([...prev.images, ...medias])],
+      category: a.category?.slug || null,
+      link: a.slug ? `${OK_ORIGIN}/${a.slug}-d${a.id}` : null,
+    });
+  }
+  const products = [...seen.values()].map((p) => ({ ...p, hasRealPrice: Number(p.price) > 1 }));
+  if (!store) store = { id: String(payload?.storeId || ''), name: '', slug: '', logo: null };
+  return { store, products, url: payload?.url || null };
+}
+
+/** الأفضل أولاً: بسعر حقيقي، ثم الأكثر صوراً — نختار أول n تلقائياً */
+export function bestFirst(products, n = 20) {
+  const order = [...products].sort((a, b) => (b.hasRealPrice - a.hasRealPrice) || (b.images.length - a.images.length));
+  return new Set(order.slice(0, n).map((p) => p.id));
+}
+
+/** طلب الحفظ للـ API */
+export function toCreateBody({ store, url }, selected, edits, form) {
+  return {
+    source: { type: 'ouedkniss', id: store.id, url },
+    store: { name: form.name, logo: store.logo, subdomain: form.subdomain || undefined },
+    themeId: form.themeId || null,
+    email: form.email?.trim() || null,
+    language: form.language || 'ar',
+    products: selected.map((p) => {
+      const e = edits[p.id] || {};
+      const price = e.price !== undefined && e.price !== '' ? Number(e.price) : p.price;
+      return { title: (e.title ?? p.title).trim(), description: textToHtml(p.description), price: Number(price) > 1 ? Number(price) : null, oldPrice: p.oldPrice, images: p.images };
+    }),
+  };
+}
+
+/**
+ * كود زر المفضّلة (javascript:) — يعمل في صفحة متجر وادكنيس:
+ * يفتح صفحة الأدمن فوراً (ضغطة المستخدم — لا يمنعها المتصفح)، يجمع الصفحات بتأخير 0.8 ث،
+ * ثم يرسل البيانات للصفحة حتى تؤكد الاستلام. إن تعذّر (نافذة ممنوعة) يعرض زر «تنزيل الملف».
+ */
+export function bookmarkletCode(adminOrigin) {
+  const src = `(async()=>{
+  const A=${JSON.stringify(adminOrigin)},M=${JSON.stringify(MSG)},Q=${JSON.stringify(OK_QUERY)},MAX=${MAX_PAGES};
+  const m=location.pathname.match(/\\/store\\/(\\d+)/);
+  if(!/ouedkniss\\.com$/.test(location.hostname)||!m){alert('افتح صفحة متجر في وادكنيس ثم اضغط الزر');return}
+  const id=m[1];const w=window.open(A+'/demo-stores?from=ouedkniss','mds_import');
+  const box=document.createElement('div');box.style.cssText='position:fixed;z-index:2147483647;top:16px;left:16px;right:16px;max-width:420px;margin:auto;background:#111;color:#fff;font:600 14px system-ui;padding:14px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);direction:rtl';
+  const say=t=>box.textContent=t;document.body.appendChild(box);say('MD Store: جاري الجلب...');
+  const H={'content-type':'application/json',accept:'*/*',locale:'ar','x-app-version':'"3.11.8"','x-referer':location.href,'x-track-id':(crypto.randomUUID?crypto.randomUUID():String(Date.now())),'x-track-timestamp':String(Math.floor(Date.now()/1e3))};
+  const items=[];let page=1,last=1;
+  try{do{
+    const r=await fetch('https://api.ouedkniss.com/graphql',{method:'POST',headers:H,body:JSON.stringify({operationName:'AnnouncementBrowser',variables:{mediaSize:'MEDIUM',q:'',filter:{page,count:24,storeId:id,categorySlug:null,priceUnit:'UNIT'}},query:Q})});
+    const j=await r.json();const a=j&&j.data&&j.data.search&&j.data.search.announcements;if(!a)throw new Error('رد غير متوقع من وادكنيس');
+    items.push(...(a.data||[]));last=Math.min(MAX,(a.paginatorInfo&&a.paginatorInfo.lastPage)||1);
+    say('MD Store: الصفحة '+page+' من '+last+' — '+items.length+' منتجاً');page++;
+    if(page<=last)await new Promise(x=>setTimeout(x,800));
+  }while(page<=last)}catch(e){say('MD Store: تعذّر الجلب — '+e.message);return}
+  const data={type:M,v:1,storeId:id,url:location.href,items};
+  let ok=false;addEventListener('message',e=>{if(e.origin===A&&e.data&&e.data.type===M+'-ack')ok=true});
+  for(let i=0;i<20&&!ok;i++){try{w&&w.postMessage(data,A)}catch(_){}await new Promise(x=>setTimeout(x,500))}
+  if(ok){say('MD Store: أُرسل '+items.length+' منتجاً إلى صفحة الأدمن');setTimeout(()=>box.remove(),4000);return}
+  say('MD Store: '+items.length+' منتجاً — ');const b=document.createElement('a');b.textContent='تنزيل الملف';b.style.cssText='color:#a5b4fc;text-decoration:underline;cursor:pointer';
+  b.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));b.download='ouedkniss-'+id+'.json';box.appendChild(b);
+})()`;
+  return 'javascript:' + encodeURIComponent(src.replace(/\n\s*/g, ''));
+}
