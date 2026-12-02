@@ -1079,6 +1079,12 @@
     "color_custom": "Autre couleur",
     "color_used": "Le thème choisi utilise ces couleurs.",
     "color_fixed": "Le thème choisi a des couleurs fixes — elles sont enregistrées et utilisées par les thèmes compatibles (Color showcase, Swift, Eshop pro).",
-    "language": "Langue de la boutique"
+    "language": "Langue de la boutique",
+    "contact": "Coordonnées (depuis Ouedkniss — affichées dans la boutique)",
+    "c_phone": "Téléphone",
+    "c_whatsapp": "WhatsApp",
+    "c_email": "E-mail",
+    "c_wilaya": "Wilaya",
+    "c_address": "Adresse"
   }
 }

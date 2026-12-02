@@ -60,6 +60,25 @@ function ColorPickers({ value, onChange, themeSlug }) {
   );
 }
 
+const CONTACT_FIELDS = [['phone', 'tel'], ['whatsapp', 'tel'], ['email', 'email'], ['wilaya', 'text'], ['address', 'text']];
+/** معلومات الاتصال (من وادكنيس، قابلة للتعديل) — تظهر في تذييل المتجر وصفحة التأكيد */
+function ContactFields({ value, onChange }) {
+  const { t } = useTranslation();
+  const v = value || {};
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-black text-gray-700">{t('demo.contact')}</p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {CONTACT_FIELDS.map(([k, type]) => (
+          <label key={k} className={`text-[11px] font-bold text-gray-500 space-y-1 ${k === 'address' ? 'sm:col-span-2' : ''}`}>{t(`demo.c_${k}`)}
+            <input className={input} type={type} dir={type === 'text' ? 'auto' : 'ltr'} value={v[k] || ''} onChange={(e) => onChange({ ...v, [k]: e.target.value })} />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Importer({ onSaved }) {
   const { t } = useTranslation();
   const [data, setData] = useState(null);
@@ -101,7 +120,7 @@ function Importer({ onSaved }) {
     if (!parsed.products.length) { setError(t('demo.err_empty')); return; }
     setData(parsed);
     setPicked(bestFirst(parsed.products, PLAN_LIMIT));
-    setForm((f) => ({ ...f, name: parsed.store.name.replace(/_/g, ' ').trim() }));
+    setForm((f) => ({ ...f, name: parsed.store.name.replace(/_/g, ' ').trim(), contact: parsed.contact }));
     setResult(null); setError(''); setEdits({});
   };
 
@@ -220,6 +239,9 @@ function Importer({ onSaved }) {
             </select>
           </label>
           <div className="sm:col-span-2 pt-1">
+            <ContactFields value={form.contact} onChange={(contact) => setForm((f) => ({ ...f, contact }))} />
+          </div>
+          <div className="sm:col-span-2 pt-1">
             <ColorPickers value={form} onChange={(c) => setForm((f) => ({ ...f, primaryColor: c.primaryColor, secondaryColor: c.secondaryColor }))} themeSlug={themes.find((th) => th.id === form.themeId)?.slug} />
           </div>
         </div>
@@ -287,7 +309,7 @@ function DemoEditor({ id, onClose, onChanged }) {
   const load = async () => {
     const r = await api.get(`/admin/demo-stores/${id}`);
     setData(r.data);
-    setStore({ name: r.data.store.name, themeId: r.data.store.themeId || '', language: r.data.store.language || 'ar', primaryColor: r.data.store.primaryColor || '#4f46e5', secondaryColor: r.data.store.secondaryColor || '#f59e0b' });
+    setStore({ name: r.data.store.name, themeId: r.data.store.themeId || '', language: r.data.store.language || 'ar', contact: r.data.store.contact || {}, primaryColor: r.data.store.primaryColor || '#4f46e5', secondaryColor: r.data.store.secondaryColor || '#f59e0b' });
     setRows({});
   };
   useEffect(() => {
@@ -300,7 +322,7 @@ function DemoEditor({ id, onClose, onChanged }) {
     try { await fn(); setMsg({ err: false, text: okText || t('demo.ed_saved') }); onChanged?.(); } catch (e) { setMsg({ err: true, text: errText(e) }); } finally { setBusy(null); }
   };
   const setActive = (on) => run('active', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { isActive: on }); setData(r.data); }, on ? t('demo.ed_activated') : t('demo.ed_deactivated'));
-  const saveStore = () => run('store', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { name: store.name, themeId: store.themeId || null, language: store.language, primaryColor: store.primaryColor, secondaryColor: store.secondaryColor }); setData(r.data); });
+  const saveStore = () => run('store', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { name: store.name, themeId: store.themeId || null, language: store.language, contact: store.contact, primaryColor: store.primaryColor, secondaryColor: store.secondaryColor }); setData(r.data); });
   const edit = (p, k, v) => setRows((x) => ({ ...x, [p.id]: { ...x[p.id], [k]: v } }));
   const val = (p, k) => (rows[p.id]?.[k] !== undefined ? rows[p.id][k] : p[k] ?? '');
   const dirty = (p) => !!rows[p.id] && Object.keys(rows[p.id]).length > 0;
@@ -369,6 +391,9 @@ function DemoEditor({ id, onClose, onChanged }) {
             </select>
           </label>
               <button onClick={saveStore} disabled={busy === 'store'} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">{busy === 'store' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {t('demo.ed_save')}</button>
+              <div className="sm:col-span-4 pt-1">
+                <ContactFields value={store.contact} onChange={(contact) => setStore((s) => ({ ...s, contact }))} />
+              </div>
               <div className="sm:col-span-4 pt-1">
                 <ColorPickers value={store} onChange={(c) => setStore((s) => ({ ...s, primaryColor: c.primaryColor, secondaryColor: c.secondaryColor }))} themeSlug={themes.find((th) => th.id === store.themeId)?.slug} />
               </div>

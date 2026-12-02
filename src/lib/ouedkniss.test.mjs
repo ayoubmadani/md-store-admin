@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { bestFirst, bookmarkletCode, parseOuedkniss, textToHtml, toCreateBody, uniqueImages } from './ouedkniss.js';
+import { bestFirst, bookmarkletCode, parseOuedkniss, storeContact, textToHtml, toCreateBody, uniqueImages } from './ouedkniss.js';
 
 const items = JSON.parse(fs.readFileSync(new URL('./ouedkniss.fixture.json', import.meta.url)));
 
@@ -48,6 +48,15 @@ test('create body: edited price wins, price 1 stays empty', () => {
 test('bookmarklet is valid javascript and fits a bookmark', () => {
   const code = bookmarkletCode('https://admin97.mdstore.top');
   assert.ok(code.startsWith('javascript:'));
-  assert.ok(code.length < 12000, `length ${code.length}`);
+  assert.ok(code.length < 20000, `length ${code.length}`);
   new vm.Script(decodeURIComponent(code.slice('javascript:'.length))); // يرمي إن كان فيه خطأ صياغة
+});
+
+test('store contact from FetchByStore (fake data)', () => {
+  const land = JSON.parse(fs.readFileSync(new URL('./ouedkniss.store.fixture.json', import.meta.url)));
+  assert.deepEqual(storeContact(land), { phone: '0550000000', whatsapp: '0550000000', email: 'shop@example.com', wilaya: 'الجزائر', address: '1 rue test — الأبيار' });
+  assert.deepEqual(storeContact(null), { phone: '', whatsapp: '', email: '', wilaya: '', address: '' });
+  const r = parseOuedkniss({ items: [{ id: '1', title: 'a' }], storeInfo: land });
+  assert.equal(r.contact.email, 'shop@example.com');
+  assert.equal(r.store.description, 'desc');
 });

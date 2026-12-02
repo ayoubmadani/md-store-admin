@@ -7,6 +7,8 @@ export const MSG = 'mds-ouedkniss';
 // نفس طلب موقعهم (AnnouncementBrowser) — كما التُقط من متصفح حقيقي
 export const OK_QUERY = "query AnnouncementBrowser($q: String, $filter: SearchFilterInput!, $mediaSize: MediaSize = MEDIUM) {\n  search(q: $q, filter: $filter) {\n    announcements {\n      data {\n        ...AnnouncementContent\n        __typename\n      }\n      paginatorInfo {\n        lastPage\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AnnouncementContent on Announcement {\n  id\n  title\n  slug\n  createdAt: refreshedAt\n  isFromStore\n  isCommentEnabled\n  userReaction {\n    isBookmarked\n    isLiked\n    __typename\n  }\n  hasDelivery\n  deliveryType\n  paymentMethod\n  likeCount\n  description\n  status\n  cities {\n    id\n    name\n    slug\n    region {\n      id\n      name\n      slug\n      __typename\n    }\n    __typename\n  }\n  store {\n    id\n    name\n    slug\n    imageUrl\n    isOfficial\n    isVerified\n    viewAsStore\n    __typename\n  }\n  user {\n    id\n    __typename\n  }\n  defaultMedia(size: $mediaSize) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  medias(size: $mediaSize) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  price\n  pricePreview\n  priceUnit\n  oldPrice\n  oldPricePreview\n  priceType\n  exchangeType\n  category {\n    id\n    slug\n    deliveryType\n    __typename\n  }\n  __typename\n}";
 export const MAX_PAGES = 50;
+// معلومات المتجر (الهاتف، البريد، العنوان…) — نفس طلب تذييل صفحة المتجر في موقعهم (FetchByStore)
+export const OK_STORE_QUERY = "query FetchByStore($id: ID!) {\n  siteBuild: siteBuildGetByStore(storeId: $id) {\n    ...SiteBuildLayout\n    __typename\n  }\n}\n\nfragment SiteBuildLayout on SiteBuild {\n  id\n  templateId\n  createdAt\n  publishedAt\n  saved\n  screenshotUrl\n  autoSave\n  theme {\n    font\n    dark\n    color\n    backgroundColor\n    backgroundImg {\n      full\n      thumb\n      __typename\n    }\n    __typename\n  }\n  pages {\n    title {\n      fr\n      ar\n      en\n      __typename\n    }\n    type\n    slug\n    backgroundColor\n    backgroundImg {\n      full\n      thumb\n      __typename\n    }\n    visible\n    blocks {\n      type\n      layout\n      attrs\n      __typename\n    }\n    __typename\n  }\n  headers {\n    type\n    layout\n    attrs\n    __typename\n  }\n  footers {\n    type\n    layout\n    attrs\n    __typename\n  }\n  queries {\n    name {\n      fr\n      en\n      ar\n      __typename\n    }\n    q\n    count\n    type\n    filter\n    cluster {\n      name {\n        fr\n        en\n        ar\n        __typename\n      }\n      q\n      count\n      filter\n      __typename\n    }\n    __typename\n  }\n  land {\n    __typename\n    ... on Market {\n      id\n      marketName: name\n      descreption\n      metakeywords\n      logo\n      __typename\n    }\n    ... on Store {\n      id\n      storeName: name\n      slug\n      description\n      imageUrl\n      iAmFollowing\n      status\n      categories {\n        id\n        name\n        slug\n        priceUnits\n        children {\n          id\n          name\n          slug\n          __typename\n        }\n        __typename\n      }\n      domainName {\n        domain\n        __typename\n      }\n      mainLocation {\n        id\n        worktime\n        phones {\n          phone\n          hasViber\n          hasWhatsapp\n          hasTelegram\n          __typename\n        }\n        emails\n        faxes\n        socials {\n          name\n          url\n          __typename\n        }\n        location {\n          id\n          address\n          lat\n          lng\n          city {\n            name\n            region {\n              name\n              __typename\n            }\n            __typename\n          }\n          title\n          __typename\n        }\n        __typename\n      }\n      users {\n        user {\n          id\n          __typename\n        }\n        __typename\n      }\n      service {\n        params {\n          code\n          value\n          __typename\n        }\n        __typename\n      }\n      googleTagManagerId\n      metaPixelId\n      isStoreOnly\n      __typename\n    }\n  }\n  __typename\n}";
 
 /**
  * روابط الصور كما يرسلها وادكنيس (مثل cdn8.ouedkniss.com/500/medias/…/x.webp) — لا نغيّر الخادم ولا المقاس:
@@ -28,6 +30,21 @@ export function uniqueImages(urls) {
 export function textToHtml(t) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return String(t || '').trim().split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+}
+
+/** معلومات الاتصال من رد FetchByStore (siteBuild.land) — الهاتف كما هو، والتحويل لصيغة 0… في الـ API */
+export function storeContact(land) {
+  const loc = land?.mainLocation || {};
+  const phones = Array.isArray(loc.phones) ? loc.phones : [];
+  const wa = phones.find((p) => p?.hasWhatsapp)?.phone || '';
+  const toLocal = (s) => { const d = String(s || '').replace(/[^\d+]/g, ''); const m = d.match(/^(?:\+?213|00213)(\d{9})$/); return m ? `0${m[1]}` : d; };
+  return {
+    phone: toLocal(phones[0]?.phone),
+    whatsapp: toLocal(wa),
+    email: (Array.isArray(loc.emails) ? loc.emails[0] : '') || '',
+    wilaya: loc.location?.city?.region?.name || '',
+    address: [loc.location?.address, loc.location?.city?.name].filter(Boolean).join(' — ').trim(),
+  };
 }
 
 /** إعلانات وادكنيس الخام ← { store, products } (بلا تكرار) — السعر 1 دج يعني «في الخاص» */
@@ -54,7 +71,11 @@ export function parseOuedkniss(payload) {
   }
   const products = [...seen.values()].map((p) => ({ ...p, hasRealPrice: Number(p.price) > 1 }));
   if (!store) store = { id: String(payload?.storeId || ''), name: '', slug: '', logo: null };
-  return { store, products, url: payload?.url || null };
+  const land = payload?.storeInfo;
+  if (land) {
+    store = { ...store, name: store.name || land.storeName || land.name || '', logo: store.logo || land.imageUrl || null, description: land.description || '' };
+  }
+  return { store, products, url: payload?.url || null, contact: storeContact(land) };
 }
 
 /** الأفضل أولاً: بسعر حقيقي، ثم الأكثر صوراً — نختار أول n تلقائياً */
@@ -67,7 +88,7 @@ export function bestFirst(products, n = 20) {
 export function toCreateBody({ store, url }, selected, edits, form) {
   return {
     source: { type: 'ouedkniss', id: store.id, url },
-    store: { name: form.name, logo: store.logo, subdomain: form.subdomain || undefined, primaryColor: form.primaryColor, secondaryColor: form.secondaryColor },
+    store: { name: form.name, logo: store.logo, subdomain: form.subdomain || undefined, primaryColor: form.primaryColor, secondaryColor: form.secondaryColor, contact: form.contact || undefined },
     themeId: form.themeId || null,
     email: form.email?.trim() || null,
     language: form.language || 'ar',
@@ -86,14 +107,15 @@ export function toCreateBody({ store, url }, selected, edits, form) {
  */
 export function bookmarkletCode(adminOrigin) {
   const src = `(async()=>{
-  const A=${JSON.stringify(adminOrigin)},M=${JSON.stringify(MSG)},Q=${JSON.stringify(OK_QUERY)},MAX=${MAX_PAGES};
+  const A=${JSON.stringify(adminOrigin)},M=${JSON.stringify(MSG)},Q=${JSON.stringify(OK_QUERY)},QS=${JSON.stringify(OK_STORE_QUERY)},MAX=${MAX_PAGES};
   const m=location.pathname.match(/\\/store\\/(\\d+)/);
   if(!/ouedkniss\\.com$/.test(location.hostname)||!m){alert('افتح صفحة متجر في وادكنيس ثم اضغط الزر');return}
   const id=m[1];const w=window.open(A+'/demo-stores?from=ouedkniss','mds_import');
   const box=document.createElement('div');box.style.cssText='position:fixed;z-index:2147483647;top:16px;left:16px;right:16px;max-width:420px;margin:auto;background:#111;color:#fff;font:600 14px system-ui;padding:14px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);direction:rtl';
   const say=t=>box.textContent=t;document.body.appendChild(box);say('MD Store: جاري الجلب...');
   const H={'content-type':'application/json',accept:'*/*',locale:'ar','x-app-version':'"3.11.8"','x-referer':location.href,'x-track-id':(crypto.randomUUID?crypto.randomUUID():String(Date.now())),'x-track-timestamp':String(Math.floor(Date.now()/1e3))};
-  const items=[];let page=1,last=1;
+  const items=[];let page=1,last=1,storeInfo=null;
+  try{const r0=await fetch('https://api.ouedkniss.com/graphql',{method:'POST',headers:H,body:JSON.stringify({operationName:'FetchByStore',variables:{id:Number(id)},query:QS})});const j0=await r0.json();storeInfo=(j0&&j0.data&&j0.data.siteBuild&&j0.data.siteBuild.land)||null;await new Promise(x=>setTimeout(x,800))}catch(_){}
   try{do{
     const r=await fetch('https://api.ouedkniss.com/graphql',{method:'POST',headers:H,body:JSON.stringify({operationName:'AnnouncementBrowser',variables:{mediaSize:'MEDIUM',q:'',filter:{page,count:24,storeId:id,categorySlug:null,priceUnit:'UNIT'}},query:Q})});
     const j=await r.json();const a=j&&j.data&&j.data.search&&j.data.search.announcements;if(!a)throw new Error('رد غير متوقع من وادكنيس');
@@ -101,7 +123,7 @@ export function bookmarkletCode(adminOrigin) {
     say('MD Store: الصفحة '+page+' من '+last+' — '+items.length+' منتجاً');try{w&&w.postMessage({type:M+'-progress',page,last,count:items.length},A)}catch(_){}page++;
     if(page<=last)await new Promise(x=>setTimeout(x,800));
   }while(page<=last)}catch(e){say('MD Store: تعذّر الجلب — '+e.message);try{w&&w.postMessage({type:M+'-error',message:e.message},A)}catch(_){}return}
-  const data={type:M,v:1,storeId:id,url:location.href,items};
+  const data={type:M,v:1,storeId:id,url:location.href,items,storeInfo};
   let ok=false;addEventListener('message',e=>{if(e.origin===A&&e.data&&e.data.type===M+'-ack')ok=true});
   for(let i=0;i<20&&!ok;i++){try{w&&w.postMessage(data,A)}catch(_){}await new Promise(x=>setTimeout(x,500))}
   if(ok){say('MD Store: أُرسل '+items.length+' منتجاً إلى صفحة الأدمن');setTimeout(()=>box.remove(),4000);return}

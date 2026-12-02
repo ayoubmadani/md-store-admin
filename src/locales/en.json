@@ -1079,6 +1079,12 @@
     "color_custom": "Other color",
     "color_used": "The chosen theme uses these colors.",
     "color_fixed": "The chosen theme has fixed colors — they are saved and used by themes that support colors (Color showcase, Swift, Eshop pro).",
-    "language": "Store language"
+    "language": "Store language",
+    "contact": "Contact (from Ouedkniss — shown in the store)",
+    "c_phone": "Phone",
+    "c_whatsapp": "WhatsApp",
+    "c_email": "Email",
+    "c_wilaya": "Wilaya",
+    "c_address": "Address"
   }
 }

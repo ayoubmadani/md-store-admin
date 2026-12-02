@@ -1,0 +1,37 @@
+{
+ "__typename": "Store",
+ "id": "13543",
+ "storeName": "TEST_STORE",
+ "description": "desc",
+ "imageUrl": "https://cdn.ouedkniss.com/stores/1/Logo.jpg",
+ "mainLocation": {
+  "phones": [
+   {
+    "phone": "+213550000000",
+    "hasWhatsapp": true
+   },
+   {
+    "phone": "+213660000000",
+    "hasWhatsapp": false
+   }
+  ],
+  "emails": [
+   "shop@example.com"
+  ],
+  "socials": [
+   {
+    "name": "facebook",
+    "url": "https://facebook.com/x"
+   }
+  ],
+  "location": {
+   "address": "1 rue test",
+   "city": {
+    "name": "الأبيار",
+    "region": {
+     "name": "الجزائر"
+    }
+   }
+  }
+ }
+}
