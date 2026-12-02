@@ -1078,6 +1078,7 @@
     "color_secondary": "Couleur secondaire",
     "color_custom": "Autre couleur",
     "color_used": "Le thème choisi utilise ces couleurs.",
-    "color_fixed": "Le thème choisi a des couleurs fixes — elles sont enregistrées et utilisées par les thèmes compatibles (Color showcase, Swift, Eshop pro)."
+    "color_fixed": "Le thème choisi a des couleurs fixes — elles sont enregistrées et utilisées par les thèmes compatibles (Color showcase, Swift, Eshop pro).",
+    "language": "Langue de la boutique"
   }
 }

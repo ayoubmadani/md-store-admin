@@ -25,6 +25,8 @@ function BookmarkletLink({ label }) {
 
 // الثيمات التي تقرأ لون المتجر (البقية ألوانها داخلها) — الألوان تُحفظ دائماً وتظهر متى استُعمل ثيم منها
 const COLOR_THEMES = ['ecom-color-showcase-theme', 'ecom-swift-simple-ecommerce-theme', 'ecommerce-eshop-pro-theme'];
+// لغة المتجر (نصوص الثيم وصفحة التأكيد ورسائل SMS) — أسماء اللغات بلغتها
+const STORE_LANGS = [['ar', 'العربية'], ['fr', 'Français'], ['en', 'English']];
 const SWATCHES = ['#4f46e5', '#2563eb', '#0891b2', '#059669', '#16a34a', '#ca8a04', '#ea580c', '#dc2626', '#db2777', '#7c3aed', '#111827', '#8b5e34'];
 
 /** لونا المتجر (رئيسي وثانوي): ألوان جاهزة + اختيار حر */
@@ -66,7 +68,7 @@ function Importer({ onSaved }) {
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
   const [themes, setThemes] = useState([]);
-  const [form, setForm] = useState({ name: '', subdomain: '', themeId: '', email: '', primaryColor: '#4f46e5', secondaryColor: '#f59e0b' });
+  const [form, setForm] = useState({ name: '', subdomain: '', themeId: '', email: '', language: 'ar', primaryColor: '#4f46e5', secondaryColor: '#f59e0b' });
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -212,6 +214,11 @@ function Importer({ onSaved }) {
             </select>
           </label>
           <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.email')}<input className={input} dir="ltr" type="email" placeholder="merchant@mail.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+          <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.language')}
+            <select className={input} value={form.language || 'ar'} onChange={(e) => setForm({ ...form, language: e.target.value })}>
+              {STORE_LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
           <div className="sm:col-span-2 pt-1">
             <ColorPickers value={form} onChange={(c) => setForm((f) => ({ ...f, primaryColor: c.primaryColor, secondaryColor: c.secondaryColor }))} themeSlug={themes.find((th) => th.id === form.themeId)?.slug} />
           </div>
@@ -268,7 +275,7 @@ function DemoEditor({ id, onClose, onChanged }) {
   const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [themes, setThemes] = useState([]);
-  const [store, setStore] = useState({ name: '', themeId: '', primaryColor: '#4f46e5', secondaryColor: '#f59e0b' });
+  const [store, setStore] = useState({ name: '', themeId: '', language: 'ar', primaryColor: '#4f46e5', secondaryColor: '#f59e0b' });
   const [rows, setRows] = useState({}); // تعديلات غير محفوظة لكل منتج
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -280,7 +287,7 @@ function DemoEditor({ id, onClose, onChanged }) {
   const load = async () => {
     const r = await api.get(`/admin/demo-stores/${id}`);
     setData(r.data);
-    setStore({ name: r.data.store.name, themeId: r.data.store.themeId || '', primaryColor: r.data.store.primaryColor || '#4f46e5', secondaryColor: r.data.store.secondaryColor || '#f59e0b' });
+    setStore({ name: r.data.store.name, themeId: r.data.store.themeId || '', language: r.data.store.language || 'ar', primaryColor: r.data.store.primaryColor || '#4f46e5', secondaryColor: r.data.store.secondaryColor || '#f59e0b' });
     setRows({});
   };
   useEffect(() => {
@@ -293,7 +300,7 @@ function DemoEditor({ id, onClose, onChanged }) {
     try { await fn(); setMsg({ err: false, text: okText || t('demo.ed_saved') }); onChanged?.(); } catch (e) { setMsg({ err: true, text: errText(e) }); } finally { setBusy(null); }
   };
   const setActive = (on) => run('active', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { isActive: on }); setData(r.data); }, on ? t('demo.ed_activated') : t('demo.ed_deactivated'));
-  const saveStore = () => run('store', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { name: store.name, themeId: store.themeId || null, primaryColor: store.primaryColor, secondaryColor: store.secondaryColor }); setData(r.data); });
+  const saveStore = () => run('store', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { name: store.name, themeId: store.themeId || null, language: store.language, primaryColor: store.primaryColor, secondaryColor: store.secondaryColor }); setData(r.data); });
   const edit = (p, k, v) => setRows((x) => ({ ...x, [p.id]: { ...x[p.id], [k]: v } }));
   const val = (p, k) => (rows[p.id]?.[k] !== undefined ? rows[p.id][k] : p[k] ?? '');
   const dirty = (p) => !!rows[p.id] && Object.keys(rows[p.id]).length > 0;
@@ -348,7 +355,7 @@ function DemoEditor({ id, onClose, onChanged }) {
               </button>
             </div>
 
-            <div className={`${card} p-4 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end`}>
+            <div className={`${card} p-4 grid sm:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end`}>
               <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.store_name')}<input className={input} value={store.name} onChange={(e) => setStore({ ...store, name: e.target.value })} /></label>
               <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.theme')}
                 <select className={input} value={store.themeId} onChange={(e) => setStore({ ...store, themeId: e.target.value })}>
@@ -356,8 +363,13 @@ function DemoEditor({ id, onClose, onChanged }) {
                   {themes.map((th) => <option key={th.id} value={th.id}>{th.name}</option>)}
                 </select>
               </label>
+              <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.language')}
+            <select className={input} value={store.language || 'ar'} onChange={(e) => setStore({ ...store, language: e.target.value })}>
+              {STORE_LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
               <button onClick={saveStore} disabled={busy === 'store'} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">{busy === 'store' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {t('demo.ed_save')}</button>
-              <div className="sm:col-span-3 pt-1">
+              <div className="sm:col-span-4 pt-1">
                 <ColorPickers value={store} onChange={(c) => setStore((s) => ({ ...s, primaryColor: c.primaryColor, secondaryColor: c.secondaryColor }))} themeSlug={themes.find((th) => th.id === store.themeId)?.slug} />
               </div>
             </div>

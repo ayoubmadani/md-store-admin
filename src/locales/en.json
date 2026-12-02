@@ -1078,6 +1078,7 @@
     "color_secondary": "Secondary color",
     "color_custom": "Other color",
     "color_used": "The chosen theme uses these colors.",
-    "color_fixed": "The chosen theme has fixed colors — they are saved and used by themes that support colors (Color showcase, Swift, Eshop pro)."
+    "color_fixed": "The chosen theme has fixed colors — they are saved and used by themes that support colors (Color showcase, Swift, Eshop pro).",
+    "language": "Store language"
   }
 }
