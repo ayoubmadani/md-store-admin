@@ -34,6 +34,7 @@ function Importer({ onSaved }) {
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [progress, setProgress] = useState(null); // { page, last, count } من صفحة وادكنيس
   const waiting = new URLSearchParams(window.location.search).get('from') === 'ouedkniss' && !data;
 
   const load = (payload) => {
@@ -48,7 +49,10 @@ function Importer({ onSaved }) {
   // البيانات من زر المفضّلة (نافذة وادكنيس) — نقبل فقط من وادكنيس، ونؤكد الاستلام
   useEffect(() => {
     const onMsg = (e) => {
-      if (e.origin !== OK_ORIGIN || e.data?.type !== MSG) return;
+      if (e.origin !== OK_ORIGIN) return;
+      if (e.data?.type === `${MSG}-progress`) { setProgress({ page: Number(e.data.page) || 0, last: Number(e.data.last) || 1, count: Number(e.data.count) || 0 }); return; }
+      if (e.data?.type === `${MSG}-error`) { setError(`${t('demo.err_fetch')} ${String(e.data.message || '').slice(0, 200)}`); setProgress(null); return; }
+      if (e.data?.type !== MSG) return;
       e.source?.postMessage({ type: `${MSG}-ack` }, e.origin);
       load(e.data);
     };
@@ -100,7 +104,16 @@ function Importer({ onSaved }) {
   if (!data) {
     return (
       <div className={`${card} p-6 space-y-5`}>
-        {waiting && <p className="flex items-center gap-2 text-sm font-bold text-blue-700"><Loader2 size={16} className="animate-spin" /> {t('demo.waiting')}</p>}
+        {waiting && !error && (
+          <div className="space-y-2" role="status">
+            <p className="flex items-center gap-2 text-sm font-bold text-blue-700"><Loader2 size={16} className="animate-spin" />
+              {progress ? t('demo.progress', { page: progress.page, last: progress.last, count: progress.count }) : t('demo.waiting')}
+            </p>
+            <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden" aria-hidden="true">
+              <div className={`h-full rounded-full bg-blue-600 transition-all duration-500 ${progress ? '' : 'w-1/4 animate-pulse'}`} style={progress ? { width: `${Math.max(4, Math.round((progress.page / progress.last) * 100))}%` } : undefined} />
+            </div>
+          </div>
+        )}
         <ol className="space-y-3 text-sm text-gray-700 list-decimal ps-5">
           <li>{t('demo.step1')} <span className="inline-block align-middle ms-1"><BookmarkletLink label={t('demo.bookmark')} /></span></li>
           <li>{t('demo.step2')}</li>

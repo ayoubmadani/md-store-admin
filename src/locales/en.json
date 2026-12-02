@@ -1049,6 +1049,8 @@
     "set_email": "Link to merchant email",
     "extend": "Extend 7 days",
     "delete": "Delete",
-    "delete_confirm": "Delete the demo store “{{name}}” permanently?"
+    "delete_confirm": "Delete the demo store “{{name}}” permanently?",
+    "progress": "Fetching from Ouedkniss: page {{page}} of {{last}} — {{count}} products",
+    "err_fetch": "Could not fetch from Ouedkniss:"
   }
 }

@@ -1049,6 +1049,8 @@
     "set_email": "Lier à l'e-mail du commerçant",
     "extend": "Prolonger de 7 jours",
     "delete": "Supprimer",
-    "delete_confirm": "Supprimer définitivement la démo « {{name}} » ?"
+    "delete_confirm": "Supprimer définitivement la démo « {{name}} » ?",
+    "progress": "Récupération depuis Ouedkniss : page {{page}} sur {{last}} — {{count}} produits",
+    "err_fetch": "Échec de la récupération depuis Ouedkniss :"
   }
 }

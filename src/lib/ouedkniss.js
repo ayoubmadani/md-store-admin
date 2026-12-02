@@ -93,9 +93,9 @@ export function bookmarkletCode(adminOrigin) {
     const r=await fetch('https://api.ouedkniss.com/graphql',{method:'POST',headers:H,body:JSON.stringify({operationName:'AnnouncementBrowser',variables:{mediaSize:'MEDIUM',q:'',filter:{page,count:24,storeId:id,categorySlug:null,priceUnit:'UNIT'}},query:Q})});
     const j=await r.json();const a=j&&j.data&&j.data.search&&j.data.search.announcements;if(!a)throw new Error('رد غير متوقع من وادكنيس');
     items.push(...(a.data||[]));last=Math.min(MAX,(a.paginatorInfo&&a.paginatorInfo.lastPage)||1);
-    say('MD Store: الصفحة '+page+' من '+last+' — '+items.length+' منتجاً');page++;
+    say('MD Store: الصفحة '+page+' من '+last+' — '+items.length+' منتجاً');try{w&&w.postMessage({type:M+'-progress',page,last,count:items.length},A)}catch(_){}page++;
     if(page<=last)await new Promise(x=>setTimeout(x,800));
-  }while(page<=last)}catch(e){say('MD Store: تعذّر الجلب — '+e.message);return}
+  }while(page<=last)}catch(e){say('MD Store: تعذّر الجلب — '+e.message);try{w&&w.postMessage({type:M+'-error',message:e.message},A)}catch(_){}return}
   const data={type:M,v:1,storeId:id,url:location.href,items};
   let ok=false;addEventListener('message',e=>{if(e.origin===A&&e.data&&e.data.type===M+'-ack')ok=true});
   for(let i=0;i<20&&!ok;i++){try{w&&w.postMessage(data,A)}catch(_){}await new Promise(x=>setTimeout(x,500))}
