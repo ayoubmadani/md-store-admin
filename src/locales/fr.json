@@ -1130,6 +1130,9 @@
     "f_cat_delete": "Supprimer la catégorie « {{name}} » ? Ses produits resteront sans catégorie.",
     "f_cat_count": "{{n}} produit(s)",
     "f_unsaved": "Modifications non enregistrées",
-    "f_all_saved": "Tout est enregistré"
+    "f_all_saved": "Tout est enregistré",
+    "f_copy": "Copier les images chez nous",
+    "f_copy_hint": "Le logo et les images encore hébergés chez Ouedkniss sont copiés sur les serveurs MD Store",
+    "f_copied": "{{n}} image(s) copiée(s) ({{f}} échec)"
   }
 }

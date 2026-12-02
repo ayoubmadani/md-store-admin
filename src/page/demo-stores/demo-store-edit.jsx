@@ -203,6 +203,8 @@ export default function DemoStoreEditPage() {
     });
     apply(r.data);
   });
+  // صور ما زالت على خوادم وادكنيس (شعار، منتجات) ← تُنسخ إلى خوادمنا
+  const copyImages = () => run('copy', async () => { const r = await api.post(`/admin/demo-stores/${id}/copy-images`, {}, { timeout: 10 * 60_000 }); await load(); setMsg({ err: false, text: t('demo.f_copied', { n: r.data.copied, f: r.data.failed }) }); });
   const setActive = (on) => run('active', async () => { await api.patch(`/admin/demo-stores/${id}`, { isActive: on }); await load(); }, on ? t('demo.ed_activated') : t('demo.ed_deactivated'));
   const toggleProduct = (p) => run(p.id, async () => { await api.patch(`/admin/demo-stores/${id}/products/${p.id}`, { isActive: !p.isActive }); await load(); });
   const removeProduct = (p) => window.confirm(t('demo.ed_delete_confirm', { name: p.name })) && run(p.id, async () => { await api.delete(`/admin/demo-stores/${id}/products/${p.id}`); await load(); });
@@ -226,10 +228,16 @@ export default function DemoStoreEditPage() {
           <h1 className="text-xl font-black truncate">{data.store.name}</h1>
           <a href={data.store.url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 inline-flex items-center gap-1" dir="ltr"><ExternalLink size={11} /> {data.store.url.replace('https://', '')}</a>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <button onClick={copyImages} disabled={busy === 'copy'} title={t('demo.f_copy_hint')}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-gray-300 text-gray-700 bg-white disabled:opacity-50">
+          {busy === 'copy' ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />} {t('demo.f_copy')}
+        </button>
         <button onClick={() => setActive(!data.store.isActive)} disabled={busy === 'active'}
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 ${data.store.isActive ? 'border border-gray-300 text-gray-700 bg-white' : 'bg-emerald-600 text-white'}`}>
           {busy === 'active' ? <Loader2 size={15} className="animate-spin" /> : <Power size={15} />} {data.store.isActive ? t('demo.ed_deactivate') : t('demo.ed_activate')}
         </button>
+        </div>
       </div>
 
       <nav className="flex gap-1 overflow-x-auto bg-white border border-gray-200 rounded-2xl p-1" aria-label="sections">

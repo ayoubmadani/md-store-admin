@@ -1130,6 +1130,9 @@
     "f_cat_delete": "Delete the category “{{name}}”? Its products will have no category.",
     "f_cat_count": "{{n}} product(s)",
     "f_unsaved": "Unsaved changes",
-    "f_all_saved": "All saved"
+    "f_all_saved": "All saved",
+    "f_copy": "Copy images to our storage",
+    "f_copy_hint": "The logo and product images still hosted by Ouedkniss are copied to MD Store's servers",
+    "f_copied": "{{n}} image(s) copied ({{f}} failed)"
   }
 }
