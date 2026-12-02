@@ -3,18 +3,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { bestFirst, bigImage, bookmarkletCode, parseOuedkniss, textToHtml, toCreateBody } from './ouedkniss.js';
+import { bestFirst, bookmarkletCode, parseOuedkniss, textToHtml, toCreateBody, uniqueImages } from './ouedkniss.js';
 
 const items = JSON.parse(fs.readFileSync(new URL('./ouedkniss.fixture.json', import.meta.url)));
 
-test('parse real announcements: store, products, dedupe, big images', () => {
+test('parse real announcements: store, products, dedupe, original image urls', () => {
   const r = parseOuedkniss({ storeId: '13543', url: 'https://www.ouedkniss.com/store/13543/x', items: [...items, items[0]] });
   assert.equal(r.store.id, '13543');
   assert.ok(r.store.name.length > 0);
   assert.equal(r.products.length, new Set(items.map((a) => a.id)).size);
   const p = r.products[0];
   assert.ok(p.title && p.link.startsWith('https://www.ouedkniss.com/'));
-  assert.ok(p.images.length >= 1 && p.images.every((u) => u.startsWith('https://cdn.ouedkniss.com/800/')));
+  assert.ok(p.images.length >= 1 && p.images.every((u) => /^https:\/\/cdn\d*\.ouedkniss\.com\//.test(u)));
+  const raw = [items[0].defaultMedia?.mediaUrl, ...(items[0].medias || []).map((m) => m.mediaUrl)].filter(Boolean);
+  assert.ok(r.products[0].images.every((u) => raw.includes(u)), 'urls are kept as Ouedkniss sends them');
   assert.equal(new Set(p.images).size, p.images.length);
 });
 
@@ -24,9 +26,11 @@ test('price 1 = on request', () => {
   assert.deepEqual([...bestFirst(r.products, 1)], ['2']);
 });
 
-test('image urls', () => {
-  assert.equal(bigImage('https://cdn9.ouedkniss.com/200/medias/a.jpg'), 'https://cdn.ouedkniss.com/800/medias/a.jpg');
-  assert.equal(bigImage('https://cdn.ouedkniss.com/medias/a.jpg'), 'https://cdn.ouedkniss.com/800/medias/a.jpg');
+test('image urls: same picture in two sizes keeps the bigger one, url unchanged', () => {
+  assert.deepEqual(uniqueImages([
+    'https://cdn8.ouedkniss.com/200/medias/x/a.webp', 'https://cdn8.ouedkniss.com/500/medias/x/a.webp',
+    'https://cdn3.ouedkniss.com/200/medias/x/b.webp', 'http://bad/c.jpg', null,
+  ]), ['https://cdn8.ouedkniss.com/500/medias/x/a.webp', 'https://cdn3.ouedkniss.com/200/medias/x/b.webp']);
 });
 
 test('description to safe html', () => {

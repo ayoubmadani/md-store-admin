@@ -5,18 +5,23 @@
 export const OK_ORIGIN = 'https://www.ouedkniss.com';
 export const MSG = 'mds-ouedkniss';
 // نفس طلب موقعهم (AnnouncementBrowser) — كما التُقط من متصفح حقيقي
-export const OK_QUERY = "query AnnouncementBrowser($q: String, $filter: SearchFilterInput!, $mediaSize: MediaSize = MEDIUM) {\n  search(q: $q, filter: $filter) {\n    announcements {\n      data {\n        ...AnnouncementContent\n        __typename\n      }\n      paginatorInfo {\n        lastPage\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AnnouncementContent on Announcement {\n  id\n  title\n  slug\n  createdAt: refreshedAt\n  isFromStore\n  isCommentEnabled\n  userReaction {\n    isBookmarked\n    isLiked\n    __typename\n  }\n  hasDelivery\n  deliveryType\n  paymentMethod\n  likeCount\n  description\n  status\n  cities {\n    id\n    name\n    slug\n    region {\n      id\n      name\n      slug\n      __typename\n    }\n    __typename\n  }\n  store {\n    id\n    name\n    slug\n    imageUrl\n    isOfficial\n    isVerified\n    viewAsStore\n    __typename\n  }\n  user {\n    id\n    __typename\n  }\n  defaultMedia(size: $mediaSize) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  medias(size: SMALL) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  price\n  pricePreview\n  priceUnit\n  oldPrice\n  oldPricePreview\n  priceType\n  exchangeType\n  category {\n    id\n    slug\n    deliveryType\n    __typename\n  }\n  __typename\n}";
+export const OK_QUERY = "query AnnouncementBrowser($q: String, $filter: SearchFilterInput!, $mediaSize: MediaSize = MEDIUM) {\n  search(q: $q, filter: $filter) {\n    announcements {\n      data {\n        ...AnnouncementContent\n        __typename\n      }\n      paginatorInfo {\n        lastPage\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AnnouncementContent on Announcement {\n  id\n  title\n  slug\n  createdAt: refreshedAt\n  isFromStore\n  isCommentEnabled\n  userReaction {\n    isBookmarked\n    isLiked\n    __typename\n  }\n  hasDelivery\n  deliveryType\n  paymentMethod\n  likeCount\n  description\n  status\n  cities {\n    id\n    name\n    slug\n    region {\n      id\n      name\n      slug\n      __typename\n    }\n    __typename\n  }\n  store {\n    id\n    name\n    slug\n    imageUrl\n    isOfficial\n    isVerified\n    viewAsStore\n    __typename\n  }\n  user {\n    id\n    __typename\n  }\n  defaultMedia(size: $mediaSize) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  medias(size: $mediaSize) {\n    mediaUrl\n    mimeType\n    thumbnail\n    __typename\n  }\n  price\n  pricePreview\n  priceUnit\n  oldPrice\n  oldPricePreview\n  priceType\n  exchangeType\n  category {\n    id\n    slug\n    deliveryType\n    __typename\n  }\n  __typename\n}";
 export const MAX_PAGES = 50;
 
-/** صورة بدقة أعلى: cdnX.ouedkniss.com/200/... ← cdn.ouedkniss.com/800/... */
-export function bigImage(u) {
-  try {
-    const x = new URL(u);
-    if (!x.hostname.includes('ouedkniss')) return u;
-    const parts = x.pathname.split('/').filter(Boolean);
-    if (/^\d+$/.test(parts[0])) parts[0] = '800'; else parts.unshift('800');
-    return `https://cdn.ouedkniss.com/${parts.join('/')}`;
-  } catch { return null; }
+/**
+ * روابط الصور كما يرسلها وادكنيس (مثل cdn8.ouedkniss.com/500/medias/…/x.webp) — لا نغيّر الخادم ولا المقاس:
+ * تغييرهما يعطي رابطاً لا يعمل. نفس الصورة بمقاسين (500 و200) ← نبقي الأكبر.
+ */
+const sizeOf = (u) => { try { const s = new URL(u).pathname.split('/').filter(Boolean)[0]; return /^\d+$/.test(s) ? Number(s) : 0; } catch { return 0; } };
+const keyOf = (u) => { try { const p = new URL(u).pathname.split('/').filter(Boolean); if (/^\d+$/.test(p[0])) p.shift(); return p.join('/'); } catch { return u; } };
+export function uniqueImages(urls) {
+  const best = new Map();
+  for (const u of urls) {
+    if (typeof u !== 'string' || !/^https:\/\//.test(u)) continue;
+    const k = keyOf(u);
+    if (!best.has(k) || sizeOf(u) > sizeOf(best.get(k))) best.set(k, u);
+  }
+  return [...best.values()];
 }
 
 /** وصف نصي ← HTML بسيط (أسطر وفقرات)، والنص يُهرَّب */
@@ -32,9 +37,9 @@ export function parseOuedkniss(payload) {
   let store = null;
   for (const a of items) {
     if (!a?.id) continue;
-    if (!store && a.store) store = { id: String(a.store.id ?? payload.storeId ?? ''), name: a.store.name || '', slug: a.store.slug || '', logo: a.store.imageUrl ? bigImage(a.store.imageUrl) || a.store.imageUrl : null };
+    if (!store && a.store) store = { id: String(a.store.id ?? payload.storeId ?? ''), name: a.store.name || '', slug: a.store.slug || '', logo: a.store.imageUrl || null };
     const prev = seen.get(a.id) || { images: [] };
-    const medias = [a.defaultMedia, ...(a.medias || [])].map((m) => (typeof m === 'string' ? m : m?.mediaUrl)).filter(Boolean).map(bigImage).filter(Boolean);
+    const medias = [a.defaultMedia, ...(a.medias || [])].map((m) => (typeof m === 'string' ? m : m?.mediaUrl)).filter(Boolean);
     const price = Number(a.price);
     seen.set(a.id, {
       id: String(a.id),
@@ -42,7 +47,7 @@ export function parseOuedkniss(payload) {
       description: a.description ?? prev.description ?? '',
       price: Number.isFinite(price) ? price : null,
       oldPrice: Number(a.oldPrice) > 0 ? Number(a.oldPrice) : null,
-      images: [...new Set([...prev.images, ...medias])],
+      images: uniqueImages([...prev.images, ...medias]),
       category: a.category?.slug || null,
       link: a.slug ? `${OK_ORIGIN}/${a.slug}-d${a.id}` : null,
     });
