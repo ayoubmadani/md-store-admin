@@ -1051,6 +1051,21 @@
     "delete": "Supprimer",
     "delete_confirm": "Supprimer définitivement la démo « {{name}} » ?",
     "progress": "Récupération depuis Ouedkniss : page {{page}} sur {{last}} — {{count}} produits",
-    "err_fetch": "Échec de la récupération depuis Ouedkniss :"
+    "err_fetch": "Échec de la récupération depuis Ouedkniss :",
+    "edit": "Modifier",
+    "ed_title": "Modifier la boutique démo",
+    "ed_save": "Enregistrer",
+    "ed_saved": "Enregistré",
+    "ed_products": "{{n}} produits, {{v}} visibles",
+    "ed_shown": "Visible",
+    "ed_hidden": "Masqué",
+    "ed_images": "{{n}} images",
+    "ed_old_price": "Ancien prix",
+    "ed_hide": "Masquer",
+    "ed_show": "Afficher",
+    "ed_delete_confirm": "Supprimer le produit « {{name}} » ?",
+    "restored": "Dernière récupération restaurée ({{time}}) — sans refaire la récupération",
+    "discard": "Ignorer et recommencer",
+    "discard_confirm": "Ignorer les produits récupérés et vos choix ?"
   }
 }

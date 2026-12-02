@@ -1051,6 +1051,21 @@
     "delete": "Delete",
     "delete_confirm": "Delete the demo store “{{name}}” permanently?",
     "progress": "Fetching from Ouedkniss: page {{page}} of {{last}} — {{count}} products",
-    "err_fetch": "Could not fetch from Ouedkniss:"
+    "err_fetch": "Could not fetch from Ouedkniss:",
+    "edit": "Edit",
+    "ed_title": "Edit demo store",
+    "ed_save": "Save",
+    "ed_saved": "Saved",
+    "ed_products": "{{n}} products, {{v}} visible",
+    "ed_shown": "Visible",
+    "ed_hidden": "Hidden",
+    "ed_images": "{{n}} images",
+    "ed_old_price": "Old price",
+    "ed_hide": "Hide",
+    "ed_show": "Show",
+    "ed_delete_confirm": "Delete the product “{{name}}”?",
+    "restored": "Last fetch restored ({{time}}) — no need to fetch again",
+    "discard": "Discard and fetch again",
+    "discard_confirm": "Discard the fetched products and your choices?"
   }
 }

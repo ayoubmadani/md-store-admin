@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Bookmark, CheckCircle2, Clock, ExternalLink, FileUp, ImageOff, Loader2, Mail, RefreshCcw, Search, Store, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, CheckCircle2, Clock, ExternalLink, Eye, EyeOff, FileUp, ImageOff, Loader2, Mail, Pencil, RefreshCcw, Save, Search, Store, Trash2, Upload, X } from 'lucide-react';
 import { MSG, OK_ORIGIN, bestFirst, bookmarkletCode, parseOuedkniss, toCreateBody } from '../../lib/ouedkniss';
+import { clearDraft, loadDraft, saveDraft } from '../../lib/draft-store';
 
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL, headers: { 'Content-Type': 'application/json' } });
 const card = 'bg-white border border-gray-200 rounded-2xl';
@@ -35,9 +36,30 @@ function Importer({ onSaved }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [progress, setProgress] = useState(null); // { page, last, count } من صفحة وادكنيس
+  const [restored, setRestored] = useState(null); // وقت النسخة المستعادة (بلا إعادة جلب)
+  const ready = useRef(false);
   const waiting = new URLSearchParams(window.location.search).get('from') === 'ouedkniss' && !data;
 
+  // نسخة محفوظة من آخر جلب ← تُستعاد عند فتح الصفحة (إلا إن وصلت بيانات جديدة من وادكنيس)
+  useEffect(() => {
+    loadDraft().then((d) => {
+      if (d?.data && !ready.current) {
+        setData(d.data); setPicked(new Set(d.picked || [])); setEdits(d.edits || {});
+        setForm((f) => ({ ...f, ...(d.form || {}) })); setRestored(d.savedAt || Date.now());
+      }
+      ready.current = true;
+    });
+  }, []);
+  // كل تغيير يُحفظ (بعد الاستعادة، وما دامت النتيجة لم تُحفظ بعد)
+  useEffect(() => {
+    if (!ready.current || result) return;
+    if (data) saveDraft({ data, picked: [...picked], edits, form });
+  }, [data, picked, edits, form, result]);
+  const discard = () => { clearDraft(); setData(null); setRestored(null); };
+
   const load = (payload) => {
+    ready.current = true;
+    setRestored(null);
     const parsed = parseOuedkniss(payload);
     if (!parsed.products.length) { setError(t('demo.err_empty')); return; }
     setData(parsed);
@@ -82,7 +104,7 @@ function Importer({ onSaved }) {
     setSaving(true); setError('');
     try {
       const r = await api.post('/admin/demo-stores', toCreateBody(data, selected, edits, form), { timeout: 10 * 60_000 });
-      setResult(r.data); onSaved?.();
+      setResult(r.data); clearDraft(); onSaved?.();
     } catch (e) { setError(errText(e)); } finally { setSaving(false); }
   };
 
@@ -130,6 +152,12 @@ function Importer({ onSaved }) {
 
   return (
     <div className="space-y-4">
+      {restored && (
+        <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-800 text-sm font-bold">
+          <RefreshCcw size={15} /> {t('demo.restored', { time: new Date(restored).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
+          <button onClick={() => window.confirm(t('demo.discard_confirm')) && discard()} className="ms-auto px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs">{t('demo.discard')}</button>
+        </div>
+      )}
       <div className={`${card} p-5 grid md:grid-cols-[auto_1fr] gap-5 items-start`}>
         <div className="flex items-center gap-3">
           {data.store.logo ? <img src={data.store.logo} referrerPolicy="no-referrer" alt="" className="w-16 h-16 rounded-xl object-cover border" /> : <span className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center"><Store size={22} className="text-gray-400" /></span>}
@@ -187,11 +215,122 @@ function Importer({ onSaved }) {
         {noPrice > 0 && <p className="text-xs text-gray-500">{t('demo.no_price', { n: noPrice })}</p>}
         {error && <p className="text-xs font-bold text-red-600">{error}</p>}
         <div className="ms-auto flex gap-2">
-          <button onClick={() => setData(null)} className="px-4 py-2.5 rounded-xl border text-sm font-bold"><X size={15} /></button>
+          <button onClick={() => window.confirm(t('demo.discard_confirm')) && discard()} title={t('demo.discard')} className="px-4 py-2.5 rounded-xl border text-sm font-bold"><X size={15} /></button>
           <button disabled={saving || !selected.length || !form.name.trim()} onClick={save} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-black disabled:opacity-50">
             {saving ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} {saving ? t('demo.saving') : t('demo.save')}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** محرر المتجر التجريبي داخل الأدمن (لا دخول لحساب المنصة من أي تطبيق — للحماية) */
+function DemoEditor({ id, onClose, onChanged }) {
+  const { t } = useTranslation();
+  const [data, setData] = useState(null);
+  const [themes, setThemes] = useState([]);
+  const [store, setStore] = useState({ name: '', themeId: '' });
+  const [rows, setRows] = useState({}); // تعديلات غير محفوظة لكل منتج
+  const [busy, setBusy] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [q, setQ] = useState('');
+
+  const load = async () => {
+    const r = await api.get(`/admin/demo-stores/${id}`);
+    setData(r.data);
+    setStore({ name: r.data.store.name, themeId: r.data.store.themeId || '' });
+    setRows({});
+  };
+  useEffect(() => {
+    load().catch((e) => setMsg({ err: true, text: errText(e) }));
+    api.get('/admin/demo-stores/themes').then((r) => setThemes(r.data || [])).catch(() => setThemes([]));
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const run = async (key, fn, okText) => {
+    setBusy(key); setMsg(null);
+    try { await fn(); setMsg({ err: false, text: okText || t('demo.ed_saved') }); onChanged?.(); } catch (e) { setMsg({ err: true, text: errText(e) }); } finally { setBusy(null); }
+  };
+  const saveStore = () => run('store', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { name: store.name, themeId: store.themeId || null }); setData(r.data); });
+  const edit = (p, k, v) => setRows((x) => ({ ...x, [p.id]: { ...x[p.id], [k]: v } }));
+  const val = (p, k) => (rows[p.id]?.[k] !== undefined ? rows[p.id][k] : p[k] ?? '');
+  const dirty = (p) => !!rows[p.id] && Object.keys(rows[p.id]).length > 0;
+  const patchLocal = (pid, patch) => setData((d) => ({ ...d, products: d.products.map((x) => (x.id === pid ? { ...x, ...patch } : x)) }));
+  const saveProduct = (p) => run(p.id, async () => {
+    const body = { ...rows[p.id] };
+    if (body.price !== undefined) body.price = Number(body.price) || 0;
+    const r = await api.patch(`/admin/demo-stores/${id}/products/${p.id}`, body);
+    const { ok, ...patch } = r.data; // eslint-disable-line no-unused-vars
+    patchLocal(p.id, patch);
+    setRows((x) => { const n = { ...x }; delete n[p.id]; return n; });
+  });
+  const toggle = (p) => run(p.id, async () => {
+    const r = await api.patch(`/admin/demo-stores/${id}/products/${p.id}`, { isActive: !p.isActive, ...(rows[p.id]?.price !== undefined ? { price: Number(rows[p.id].price) || 0 } : {}) });
+    const { ok, ...patch } = r.data; // eslint-disable-line no-unused-vars
+    patchLocal(p.id, patch);
+  });
+  const remove = (p) => window.confirm(t('demo.ed_delete_confirm', { name: p.name })) && run(p.id, async () => {
+    await api.delete(`/admin/demo-stores/${id}/products/${p.id}`);
+    setData((d) => ({ ...d, products: d.products.filter((x) => x.id !== p.id) }));
+  });
+
+  const list = data ? data.products.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())) : [];
+  const visible = data ? data.products.filter((p) => p.isActive).length : 0;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex justify-center items-start overflow-y-auto p-3 sm:p-6" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="w-full max-w-5xl bg-gray-50 rounded-2xl shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 bg-white rounded-t-2xl border-b">
+          <div className="min-w-0">
+            <p className="font-black truncate">{t('demo.ed_title')} — {data?.store.name || '…'}</p>
+            {data && <a href={data.store.url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 inline-flex items-center gap-1" dir="ltr"><ExternalLink size={11} /> {data.store.url.replace('https://', '')}</a>}
+          </div>
+          <button onClick={onClose} className="p-2 rounded-lg border" aria-label="close"><X size={18} /></button>
+        </div>
+        {msg && <p role="status" className={`mx-4 mt-4 p-3 rounded-xl text-sm font-bold ${msg.err ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{msg.text}</p>}
+        {!data ? <div className="flex justify-center py-16"><Loader2 className="animate-spin text-gray-400" /></div> : (
+          <div className="p-4 space-y-4">
+            <div className={`${card} p-4 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end`}>
+              <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.store_name')}<input className={input} value={store.name} onChange={(e) => setStore({ ...store, name: e.target.value })} /></label>
+              <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.theme')}
+                <select className={input} value={store.themeId} onChange={(e) => setStore({ ...store, themeId: e.target.value })}>
+                  <option value="">{t('demo.theme_none')}</option>
+                  {themes.map((th) => <option key={th.id} value={th.id}>{th.name}</option>)}
+                </select>
+              </label>
+              <button onClick={saveStore} disabled={busy === 'store'} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold disabled:opacity-50">{busy === 'store' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {t('demo.ed_save')}</button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm font-black">{t('demo.ed_products', { n: data.products.length, v: visible })}</p>
+              <div className="relative flex-1 min-w-[180px]"><Search size={14} className="absolute top-1/2 -translate-y-1/2 start-3 text-gray-400" /><input className={`${input} ps-8 bg-white`} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('demo.search')} /></div>
+            </div>
+
+            <ul className="space-y-2">
+              {list.map((p) => (
+                <li key={p.id} className={`${card} p-3 grid grid-cols-[56px_1fr] sm:grid-cols-[56px_1fr_110px_110px_auto] gap-3 items-center ${p.isActive ? '' : 'bg-gray-50'}`}>
+                  {p.image ? <img src={p.image} alt="" loading="lazy" className="w-14 h-14 rounded-lg object-cover border" /> : <span className="w-14 h-14 rounded-lg bg-gray-100 flex items-center justify-center"><ImageOff size={18} className="text-gray-300" /></span>}
+                  <div className="min-w-0 space-y-1">
+                    <input className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-sm font-bold" dir="auto" value={val(p, 'name')} onChange={(e) => edit(p, 'name', e.target.value)} />
+                    <p className="text-[11px] text-gray-400">{p.isActive ? t('demo.ed_shown') : t('demo.ed_hidden')} · {t('demo.ed_images', { n: p.images })}</p>
+                  </div>
+                  <label className="text-[11px] font-bold text-gray-500 space-y-1 col-span-1">{t('demo.price_ph')}
+                    <input className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-sm" dir="ltr" inputMode="numeric" value={val(p, 'price') || ''} onChange={(e) => edit(p, 'price', e.target.value.replace(/[^\d]/g, ''))} />
+                  </label>
+                  <label className="text-[11px] font-bold text-gray-500 space-y-1">{t('demo.ed_old_price')}
+                    <input className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-sm" dir="ltr" inputMode="numeric" value={val(p, 'priceOriginal') || ''} onChange={(e) => edit(p, 'priceOriginal', e.target.value.replace(/[^\d]/g, ''))} />
+                  </label>
+                  <div className="col-span-2 sm:col-span-1 flex items-center justify-end gap-1.5">
+                    {busy === p.id && <Loader2 size={15} className="animate-spin text-gray-400" />}
+                    <button onClick={() => saveProduct(p)} disabled={!dirty(p) || busy === p.id} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-40">{t('demo.ed_save')}</button>
+                    <button onClick={() => toggle(p)} disabled={busy === p.id} title={p.isActive ? t('demo.ed_hide') : t('demo.ed_show')} className="p-2 rounded-lg border hover:bg-gray-50">{p.isActive ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                    <button onClick={() => remove(p)} disabled={busy === p.id} title={t('demo.delete')} className="p-2 rounded-lg border text-red-600 hover:bg-red-50"><Trash2 size={15} /></button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -202,6 +341,7 @@ function DemoList({ reloadKey }) {
   const [rows, setRows] = useState(null);
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState('');
+  const [editing, setEditing] = useState(null);
   const load = () => api.get('/admin/demo-stores').then((r) => setRows(r.data || [])).catch((e) => { setRows([]); setMsg(errText(e)); });
   useEffect(() => { load(); }, [reloadKey]);
   const act = async (id, fn) => { setBusy(id); setMsg(''); try { await fn(); await load(); } catch (e) { setMsg(errText(e)); } finally { setBusy(null); } };
@@ -227,6 +367,7 @@ function DemoList({ reloadKey }) {
                   {r.status !== 'claimed' && (
                     <div className="flex gap-1.5 justify-end">
                       {busy === r.id && <Loader2 size={16} className="animate-spin text-gray-400" />}
+                      <button onClick={() => setEditing(r.id)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"><Pencil size={14} /> {t('demo.edit')}</button>
                       <button title={t('demo.set_email')} onClick={() => { const e = window.prompt(t('demo.set_email'), r.demoEmail || ''); if (e) act(r.id, () => api.put(`/admin/demo-stores/${r.id}/email`, { email: e })); }} className="p-2 rounded-lg border hover:bg-gray-50"><Mail size={15} /></button>
                       <button title={t('demo.extend')} onClick={() => act(r.id, () => api.post(`/admin/demo-stores/${r.id}/extend`, { days: 7 }))} className="p-2 rounded-lg border hover:bg-gray-50"><RefreshCcw size={15} /></button>
                       <button title={t('demo.delete')} onClick={() => window.confirm(t('demo.delete_confirm', { name: r.name })) && act(r.id, () => api.delete(`/admin/demo-stores/${r.id}`))} className="p-2 rounded-lg border text-red-600 hover:bg-red-50"><Trash2 size={15} /></button>
@@ -238,6 +379,7 @@ function DemoList({ reloadKey }) {
           </tbody>
         </table>
       )}
+      {editing && <DemoEditor id={editing} onClose={() => setEditing(null)} onChanged={load} />}
     </div>
   );
 }
@@ -247,6 +389,8 @@ export default function DemoStoresPage() {
   const { t } = useTranslation();
   const [key, setKey] = useState(0);
   const [open, setOpen] = useState(new URLSearchParams(window.location.search).get('from') === 'ouedkniss');
+  // نسخة محفوظة من جلب سابق ← نفتح الاستيراد مباشرة (تُستعاد بلا إعادة الجلب)
+  useEffect(() => { loadDraft().then((d) => { if (d?.data) setOpen(true); }); }, []);
   return (
     <div className="p-4 sm:p-6 space-y-5 max-w-7xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
