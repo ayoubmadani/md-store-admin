@@ -1051,7 +1051,6 @@
     "delete": "Delete",
     "delete_confirm": "Delete the demo store “{{name}}” permanently?",
     "progress": "Fetching from Ouedkniss: page {{page}} of {{last}} — {{count}} products",
-    "err_fetch": "Could not fetch from Ouedkniss:",
-    "edit": "Edit"
+    "err_fetch": "Could not fetch from Ouedkniss:"
   }
 }

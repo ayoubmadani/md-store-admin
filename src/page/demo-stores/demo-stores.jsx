@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Bookmark, CheckCircle2, Clock, ExternalLink, FileUp, ImageOff, Loader2, Mail, Pencil, RefreshCcw, Search, Store, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, CheckCircle2, Clock, ExternalLink, FileUp, ImageOff, Loader2, Mail, RefreshCcw, Search, Store, Trash2, Upload, X } from 'lucide-react';
 import { MSG, OK_ORIGIN, bestFirst, bookmarkletCode, parseOuedkniss, toCreateBody } from '../../lib/ouedkniss';
 
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL, headers: { 'Content-Type': 'application/json' } });
@@ -205,15 +205,6 @@ function DemoList({ reloadKey }) {
   const load = () => api.get('/admin/demo-stores').then((r) => setRows(r.data || [])).catch((e) => { setRows([]); setMsg(errText(e)); });
   useEffect(() => { load(); }, [reloadKey]);
   const act = async (id, fn) => { setBusy(id); setMsg(''); try { await fn(); await load(); } catch (e) { setMsg(errText(e)); } finally { setBusy(null); } };
-  // تعديل في تطبيق التاجر: نفتح التبويب فوراً (ضغطة المستخدم — لا يمنعه المتصفح) ثم نوجّهه للرابط (لمرة واحدة، 60 ثانية)
-  const edit = async (id) => {
-    const tab = window.open('about:blank', '_blank');
-    setBusy(id); setMsg('');
-    try {
-      const { data } = await api.post(`/admin/demo-stores/${id}/edit-link`);
-      if (tab) tab.location.href = data.url; else window.location.href = data.url;
-    } catch (e) { tab?.close(); setMsg(errText(e)); } finally { setBusy(null); }
-  };
   const date = (d) => (d ? new Date(d).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }) : '—');
   const badge = { demo: 'bg-gray-100 text-gray-700', waiting: 'bg-amber-50 text-amber-700', claimed: 'bg-emerald-50 text-emerald-700' };
 
@@ -236,7 +227,6 @@ function DemoList({ reloadKey }) {
                   {r.status !== 'claimed' && (
                     <div className="flex gap-1.5 justify-end">
                       {busy === r.id && <Loader2 size={16} className="animate-spin text-gray-400" />}
-                      <button onClick={() => edit(r.id)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"><Pencil size={14} /> {t('demo.edit')}</button>
                       <button title={t('demo.set_email')} onClick={() => { const e = window.prompt(t('demo.set_email'), r.demoEmail || ''); if (e) act(r.id, () => api.put(`/admin/demo-stores/${r.id}/email`, { email: e })); }} className="p-2 rounded-lg border hover:bg-gray-50"><Mail size={15} /></button>
                       <button title={t('demo.extend')} onClick={() => act(r.id, () => api.post(`/admin/demo-stores/${r.id}/extend`, { days: 7 }))} className="p-2 rounded-lg border hover:bg-gray-50"><RefreshCcw size={15} /></button>
                       <button title={t('demo.delete')} onClick={() => window.confirm(t('demo.delete_confirm', { name: r.name })) && act(r.id, () => api.delete(`/admin/demo-stores/${r.id}`))} className="p-2 rounded-lg border text-red-600 hover:bg-red-50"><Trash2 size={15} /></button>
