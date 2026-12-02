@@ -1051,6 +1051,7 @@
     "delete": "Supprimer",
     "delete_confirm": "Supprimer définitivement la démo « {{name}} » ?",
     "progress": "Récupération depuis Ouedkniss : page {{page}} sur {{last}} — {{count}} produits",
-    "err_fetch": "Échec de la récupération depuis Ouedkniss :"
+    "err_fetch": "Échec de la récupération depuis Ouedkniss :",
+    "edit": "Modifier"
   }
 }
