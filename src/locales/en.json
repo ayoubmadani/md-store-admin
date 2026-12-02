@@ -1066,6 +1066,13 @@
     "ed_delete_confirm": "Delete the product “{{name}}”?",
     "restored": "Last fetch restored ({{time}}) — no need to fetch again",
     "discard": "Discard and fetch again",
-    "discard_confirm": "Discard the fetched products and your choices?"
+    "discard_confirm": "Discard the fetched products and your choices?",
+    "ed_active": "Store active — visible to visitors",
+    "ed_inactive": "Store inactive",
+    "ed_active_hint": "Even when active: no orders, the “demo” strip stays, and Google doesn't index it.",
+    "ed_activate": "Activate store",
+    "ed_deactivate": "Deactivate store",
+    "ed_activated": "Store activated",
+    "ed_deactivated": "Store deactivated"
   }
 }

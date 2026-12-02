@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Bookmark, CheckCircle2, Clock, ExternalLink, Eye, EyeOff, FileUp, ImageOff, Loader2, Mail, Pencil, RefreshCcw, Save, Search, Store, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, CheckCircle2, Clock, ExternalLink, Eye, EyeOff, FileUp, ImageOff, Loader2, Mail, Pencil, Power, RefreshCcw, Save, Search, Store, Trash2, Upload, X } from 'lucide-react';
 import { MSG, OK_ORIGIN, bestFirst, bookmarkletCode, parseOuedkniss, toCreateBody } from '../../lib/ouedkniss';
 import { clearDraft, loadDraft, saveDraft } from '../../lib/draft-store';
 
@@ -251,6 +251,7 @@ function DemoEditor({ id, onClose, onChanged }) {
     setBusy(key); setMsg(null);
     try { await fn(); setMsg({ err: false, text: okText || t('demo.ed_saved') }); onChanged?.(); } catch (e) { setMsg({ err: true, text: errText(e) }); } finally { setBusy(null); }
   };
+  const setActive = (on) => run('active', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { isActive: on }); setData(r.data); }, on ? t('demo.ed_activated') : t('demo.ed_deactivated'));
   const saveStore = () => run('store', async () => { const r = await api.patch(`/admin/demo-stores/${id}`, { name: store.name, themeId: store.themeId || null }); setData(r.data); });
   const edit = (p, k, v) => setRows((x) => ({ ...x, [p.id]: { ...x[p.id], [k]: v } }));
   const val = (p, k) => (rows[p.id]?.[k] !== undefined ? rows[p.id][k] : p[k] ?? '');
@@ -290,6 +291,20 @@ function DemoEditor({ id, onClose, onChanged }) {
         {msg && <p role="status" className={`mx-4 mt-4 p-3 rounded-xl text-sm font-bold ${msg.err ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{msg.text}</p>}
         {!data ? <div className="flex justify-center py-16"><Loader2 className="animate-spin text-gray-400" /></div> : (
           <div className="p-4 space-y-4">
+            <div className={`${card} p-4 flex flex-wrap items-center justify-between gap-3`}>
+              <div>
+                <p className="flex items-center gap-2 font-black text-sm">
+                  <span className={`w-2.5 h-2.5 rounded-full ${data.store.isActive ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+                  {data.store.isActive ? t('demo.ed_active') : t('demo.ed_inactive')}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">{t('demo.ed_active_hint')}</p>
+              </div>
+              <button onClick={() => setActive(!data.store.isActive)} disabled={busy === 'active'}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 ${data.store.isActive ? 'border border-gray-300 text-gray-700' : 'bg-emerald-600 text-white'}`}>
+                {busy === 'active' ? <Loader2 size={15} className="animate-spin" /> : <Power size={15} />} {data.store.isActive ? t('demo.ed_deactivate') : t('demo.ed_activate')}
+              </button>
+            </div>
+
             <div className={`${card} p-4 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end`}>
               <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.store_name')}<input className={input} value={store.name} onChange={(e) => setStore({ ...store, name: e.target.value })} /></label>
               <label className="text-xs font-bold text-gray-500 space-y-1">{t('demo.theme')}

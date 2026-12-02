@@ -1066,6 +1066,13 @@
     "ed_delete_confirm": "Supprimer le produit « {{name}} » ?",
     "restored": "Dernière récupération restaurée ({{time}}) — sans refaire la récupération",
     "discard": "Ignorer et recommencer",
-    "discard_confirm": "Ignorer les produits récupérés et vos choix ?"
+    "discard_confirm": "Ignorer les produits récupérés et vos choix ?",
+    "ed_active": "Boutique active — visible par les visiteurs",
+    "ed_inactive": "Boutique désactivée",
+    "ed_active_hint": "Même active : aucune commande, bandeau « démo » affiché, non indexée par Google.",
+    "ed_activate": "Activer la boutique",
+    "ed_deactivate": "Désactiver la boutique",
+    "ed_activated": "Boutique activée",
+    "ed_deactivated": "Boutique désactivée"
   }
 }
