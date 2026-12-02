@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { bestFirst, bookmarkletCode, parseOuedkniss, storeContact, textToHtml, toCreateBody, uniqueImages } from './ouedkniss.js';
+import { htmlToText, bestFirst, bookmarkletCode, parseOuedkniss, storeContact, textToHtml, toCreateBody, uniqueImages } from './ouedkniss.js';
 
 const items = JSON.parse(fs.readFileSync(new URL('./ouedkniss.fixture.json', import.meta.url)));
 
@@ -59,4 +59,11 @@ test('store contact from FetchByStore (fake data)', () => {
   const r = parseOuedkniss({ items: [{ id: '1', title: 'a' }], storeInfo: land });
   assert.equal(r.contact.email, 'shop@example.com');
   assert.equal(r.store.description, 'desc');
+});
+
+test('description html <-> text (only p/br; richer html stays html)', () => {
+  assert.equal(htmlToText('<p>a<br>b</p><p>&lt;c&gt; &amp; d</p>'), 'a\nb\n\n<c> & d');
+  assert.equal(htmlToText(textToHtml('x\ny\n\nz')), 'x\ny\n\nz');
+  assert.equal(htmlToText('<p><b>bold</b></p>'), null);
+  assert.equal(htmlToText(''), '');
 });

@@ -47,6 +47,14 @@ export function storeContact(land) {
   };
 }
 
+/** وصف بفقرات وأسطر فقط ← نص عادي للتعديل (null إن كان فيه تنسيق آخر — يبقى HTML كما هو) */
+export function htmlToText(html) {
+  const s = String(html || '');
+  if (/<(?!\/?(p|br)\b)[a-z]/i.test(s)) return null;
+  const un = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  return un(s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p[^>]*>/gi, '\n\n').replace(/<\/?p[^>]*>/gi, '')).trim();
+}
+
 /** إعلانات وادكنيس الخام ← { store, products } (بلا تكرار) — السعر 1 دج يعني «في الخاص» */
 export function parseOuedkniss(payload) {
   const items = Array.isArray(payload?.items) ? payload.items : [];
