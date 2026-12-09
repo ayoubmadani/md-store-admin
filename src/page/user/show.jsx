@@ -203,63 +203,6 @@ function DeleteUserModal({ email, onClose, onConfirm, loading }) {
   );
 }
 
-// ─── Assign theme modal ───────────────────────────────────────────────────────
-function AssignThemeModal({ onClose, onAssign, assigning }) {
-  const { t: i18t } = useTranslation();
-  const ut = (k, o) => i18t(`userShow.${k}`, o);
-  const [themes, setThemes] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState("");
-
-  useEffect(() => {
-    api.get("/admin/themes?page=1&limit=100")
-      .then(r => setThemes(r.data.data ?? r.data ?? []))
-      .catch(() => setThemes([]))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const filtered = themes.filter(t => {
-    const query = q.toLowerCase();
-    return (t.name_en ?? "").toLowerCase().includes(query)
-      || (t.slug ?? "").toLowerCase().includes(query)
-      || (t.id ?? "").toLowerCase().includes(query);
-  });
-
-  return (
-    <ModalShell title={ut('assign_theme_title')} onClose={onClose}>
-      <div style={{ position: "relative", marginBottom: 12 }}>
-        <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }}><SearchIcon /></span>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder={ut('search_theme')} style={{ ...inp, paddingInlineStart: 34 }} />
-      </div>
-      {loading ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {Array(4).fill(0).map((_, i) => <div key={i} style={{ height: 44, borderRadius: 8, background: "#f1f5f9" }} />)}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "20px 0", color: "#94a3b8", fontSize: 13 }}>{ut('no_themes')}</div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflow: "auto" }}>
-          {filtered.map(t => (
-            <div key={t.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", background: "#f8fafc", borderRadius: 8 }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name_en}</div>
-                <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.price ? `${t.price} DZD` : ut('free')}</div>
-              </div>
-              <button
-                disabled={assigning}
-                onClick={() => onAssign(t.id)}
-                style={{ padding: "6px 12px", border: "1px solid #e2e8f0", borderRadius: 7, background: "#fff", color: "#2563eb", cursor: assigning ? "not-allowed" : "pointer", fontSize: 11, fontWeight: 700, flexShrink: 0 }}
-              >
-                {ut('assign')}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </ModalShell>
-  );
-}
-
 // ─── Assign plan modal ────────────────────────────────────────────────────────
 function AssignPlanModal({ onClose, onAssign, assigning }) {
   const { t: i18t } = useTranslation();
@@ -346,8 +289,6 @@ export default function UserShow() {
   const [showMessage, setShowMessage]         = useState(false);
   const [messaging, setMessaging]             = useState(false);
   const [recharging, setRecharging]           = useState(false);
-  const [showAssignTheme, setShowAssignTheme] = useState(false);
-  const [assigning, setAssigning]             = useState(false);
   const [subscription, setSubscription]       = useState(null);
   const [subAvailable, setSubAvailable]       = useState(false);
   const [subLoading, setSubLoading]           = useState(true);
@@ -420,19 +361,6 @@ export default function UserShow() {
       showToast(text === "لا يوجد مستخدم بهذه الشروط" ? ut('msg_cannot') : (text ?? ut('msg_failed')), "error");
     }
     setMessaging(false);
-  };
-
-  const submitAssignTheme = async (themeId) => {
-    setAssigning(true);
-    try {
-      await api.post(`/admin/users/${id}/theme`, { themeId });
-      showToast(ut('theme_assigned'));
-      setShowAssignTheme(false);
-      load();
-    } catch (err) {
-      showToast(err?.response?.data?.message ?? ut('assign_failed'), "error");
-    }
-    setAssigning(false);
   };
 
   const loadSubscription = useCallback(async () => {
@@ -568,14 +496,6 @@ export default function UserShow() {
             {/* ── Actions bar ── */}
             <div style={{ ...card, padding: "14px 24px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", marginInlineEnd: 4 }}>{ut('actions')}</span>
-              <button
-                onClick={() => setShowAssignTheme(true)}
-                style={{ padding: "9px 16px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6, transition: "all .15s" }}
-                onMouseEnter={e => { e.currentTarget.style.background = "#f5f3ff"; e.currentTarget.style.color = "#7c3aed"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#64748b"; }}
-              >
-                <PaletteIcon /> {ut('assign_theme')}
-              </button>
               <button
                 onClick={() => setShowAssignPlan(true)}
                 style={{ padding: "9px 16px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6, transition: "all .15s" }}
@@ -802,7 +722,6 @@ export default function UserShow() {
 
       {toast && <Toast msg={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
       {showRecharge && <RechargeModal onClose={() => setShowRecharge(false)} onSubmit={submitRecharge} loading={recharging} />}
-      {showAssignTheme && <AssignThemeModal onClose={() => setShowAssignTheme(false)} onAssign={submitAssignTheme} assigning={assigning} />}
       {showMessage && user && <MessageModal email={user.email} onClose={() => setShowMessage(false)} onSubmit={submitMessage} loading={messaging} />}
       {showDelete && user && <DeleteUserModal email={user.email} onClose={() => setShowDelete(false)} onConfirm={deleteUser} loading={deleting} />}
       {showAssignPlan && <AssignPlanModal onClose={() => setShowAssignPlan(false)} onAssign={submitAssignPlan} assigning={assigningPlan} />}

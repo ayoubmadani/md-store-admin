@@ -240,7 +240,6 @@ const CouponModal = ({ initial, mode, onClose, onSubmit, loading }) => {
                 <select value={form.scope} onChange={e => set('scope', e.target.value)} className={inputCls}>
                   <option value="both">{ct('scope_both')}</option>
                   <option value="plan">{ct('scope_plan')}</option>
-                  <option value="theme">{ct('scope_theme')}</option>
                 </select>
               </Field>
             </div>

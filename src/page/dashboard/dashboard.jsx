@@ -224,7 +224,6 @@ export default function Dashboard() {
     { label: t("dash.total_orders"),  value: fmt(s.orders?.total),           sub: t("dash.pending_n", { n: fmt(s.orders?.byStatus?.pending) }),     icon: <BoxIcon />,    accent: "#d97706", bg: "#fffbeb" },
     { label: t("dash.revenue"),       value: fmt(s.orders?.totalRevenue), unit: "DZD", sub: t("dash.this_month", { n: fmt(s.orders?.revenueThisMonth) }), icon: <DollarIcon />, accent: "#16a34a", bg: "#f0fdf4" },
     { label: t("dash.products"),      value: fmt(s.products?.total),         sub: t("dash.out_of_stock_n", { n: fmt(s.products?.outOfStock) }),     icon: <TagIcon />,    accent: "#db2777", bg: "#fdf2f8" },
-    { label: t("dash.themes"),        value: fmt(s.themes?.total),           sub: t("dash.purchases_n", { n: fmt(s.themes?.totalPurchases) }),      icon: <PaletteIcon />,accent: "#0891b2", bg: "#ecfeff" },
   ] : [];
 
   const pendingOrders = s

@@ -11,11 +11,9 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import MainLayout from './layout/dashboard-layout'
 import Login from './page/login/login'
-import Theme  from './page/theme/theme'
 import Dashboard from './page/dashboard/dashboard'
 import Niche from './page/niche/niche'
 import Setting from './page/setting/setting'
-import CustomThemes from './page/custom-themes/custom-themes'
 import Bans from './page/bans/bans'
 import BadWords from './page/bad-words/bad-words'
 import User from './page/user/user'
@@ -46,11 +44,9 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<MainLayout />}>
                 <Route index element={<Dashboard />} />
-                <Route path='themes' element={<Theme />} />
                 <Route path='niches' element={<Niche />} />
                 <Route path='categories' element={<CategoryNiche />} />
                 <Route path='settings' element={<Setting />} />
-                <Route path='custom-themes' element={<CustomThemes />} />
                 <Route path='bans' element={<Bans />} />
                 <Route path='bad-words' element={<BadWords />} />
                 <Route path='users' element={<User />} />
