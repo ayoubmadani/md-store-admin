@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Plus, Pencil, Trash2, ToggleLeft, ToggleRight,
   CheckCircle2, XCircle, X, Loader2,
-  Store, Package, FileText, Bell, TrendingUp, Globe, Users, Download, Truck, Images, ShoppingCart, Code2,
+  Store, Package, FileText, Bell, TrendingUp, Globe, Users, Download, Truck, Images, ShoppingCart,
 } from 'lucide-react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +19,7 @@ const api = {
 
 const INITIAL_FEATURES = {
   storeNumber: 1, productNumber: 10, landingPageNumber: 0, domainNumber: 3, maxMembers: 0, aliexpressImportsPerDay: 10, shippingProfileNumber: 3, imagePagesPerMonth: 0,
-  isNtfy: false, codeThemes: false, pixelTiktokNumber: 0, pixelFacebookNumber: 0,
+  isNtfy: false, pixelTiktokNumber: 0, pixelFacebookNumber: 0,
   commission: 0, orderNumber: -1, maxDebt: 0, theme: null,
 };
 
@@ -51,7 +51,6 @@ const planToForm = (plan) => ({
     shippingProfileNumber: plan.features?.shippingProfileNumber ?? 3,
     imagePagesPerMonth: plan.features?.imagePagesPerMonth ?? 0,
     isNtfy:              plan.features?.isNtfy              ?? false,
-    codeThemes:          plan.features?.codeThemes          ?? false,
     pixelTiktokNumber:   plan.features?.pixelTiktokNumber   ?? 0,
     pixelFacebookNumber: plan.features?.pixelFacebookNumber ?? 0,
     commission:          Number(plan.features?.commission   ?? 0),
@@ -159,12 +158,6 @@ const PlanCard = ({ plan, onEdit, onDelete, onToggle }) => {
           <div className="col-span-2 flex items-center gap-1.5 bg-blue-50 rounded-xl px-2.5 py-1.5">
             <Bell size={12} className="text-blue-500" />
             <span className="text-[11px] font-semibold text-blue-700">{t('plan.notif_on')}</span>
-          </div>
-        )}
-        {f.codeThemes && (
-          <div className="col-span-2 flex items-center gap-1.5 bg-sky-50 rounded-xl px-2.5 py-1.5">
-            <Code2 size={12} className="text-sky-600" />
-            <span className="text-[11px] font-semibold text-sky-700">{t('plan.code_themes_on')}</span>
           </div>
         )}
         {(f.pixelFacebookNumber !== 0 || f.pixelTiktokNumber !== 0) && (
@@ -388,7 +381,6 @@ const PlanModal = ({ initial, mode, onClose, onSubmit, loading }) => {
               </Field>
             </div>
             <Toggle checked={form.features.isNtfy} onChange={v => setFeature('isNtfy', v)} label={t('plan.l_ntfy')} />
-            <Toggle checked={form.features.codeThemes} onChange={v => setFeature('codeThemes', v)} label={t('plan.l_code_themes')} />
           </section>
 
           <div className="flex gap-2 justify-end pt-2 border-t border-gray-100">
